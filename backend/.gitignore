@@ -1,5 +1,10 @@
-# Exclude dotenv environment variable
+# Exclure les var d'environnement dotend
 .env
 
-# Exclude node dependencies
+# Exclure des dépendances node.js
 node_modules
+
+# Exclure le code généré par prisma et la base de donnée
+/src/generated/prisma
+prisma/dev.db
+

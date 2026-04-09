@@ -1,0 +1,50 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int           @id @default(autoincrement())
+  email         String        @unique
+  password      String
+  createdAt     DateTime      @default(now())
+  property      Property?
+}
+
+model Property {
+  id            Int           @id @default(autoincrement())
+  name          String
+  description   String?
+  slug          String        @unique
+  createdAt     DateTime      @default(now())
+  userId        Int           @unique
+  user          User          @relation(fields: [userId], references: [id])
+  sections      Section[]
+}
+
+model Section {
+  id            Int           @id @default(autoincrement())
+  title         String        
+  order         Int           @default(0)
+  createdAt     DateTime      @default(now())
+  propertyId    Int
+  property      Property      @relation(fields: [propertyId], references: [id])
+  contents      Content[]
+}
+
+model Content {
+  id            Int           @id @default(autoincrement())
+  body          String
+  lang          String        @default("fr")
+  createdAt     DateTime      @default(now())
+  sectionId     Int
+  section       Section       @relation(fields: [sectionId], references: [id])
+}
