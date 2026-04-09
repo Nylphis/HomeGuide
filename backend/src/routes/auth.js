@@ -1,0 +1,12 @@
+// Chargement des dépendances
+import express from 'express';
+import { register, login } from '../controllers/authController.js';// on vient chercher les exports
+
+const router = express.Router();
+
+// Création des pages register et login
+router.post('/register', register);
+router.post('/login', login);
+
+// Partage de cet instance avec les autres fichiers (pas de duplicatas)
+export default router;
