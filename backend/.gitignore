@@ -1,0 +1,5 @@
+# Exclude dotenv environment variable
+.env
+
+# Exclude node dependencies
+node_modules
