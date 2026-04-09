@@ -1,5 +1,5 @@
 // Import du client prisma
-import { PrismaClient } from './generated/prisma/client.js';
+import { PrismaClient } from '@prisma/client';
 
 // Instanciation du client prisma
 const prisma = new PrismaClient();
