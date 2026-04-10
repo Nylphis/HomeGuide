@@ -76,7 +76,7 @@ const updateProperty = async (req, res) => {
             data: {name, description, slug}
         });
 
-        req.json({property: updated})
+        res.json({property: updated})
     }
     catch (error) {
         return res.status(500).json({error: 'Erreur serveur'});
