@@ -35,7 +35,7 @@ model Section {
   order         Int           @default(0)
   createdAt     DateTime      @default(now())
   propertyId    Int
-  property      Property      @relation(fields: [propertyId], references: [id])
+  property      Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
   contents      Content[]
 }
 
@@ -45,5 +45,5 @@ model Content {
   lang          String        @default("fr")
   createdAt     DateTime      @default(now())
   sectionId     Int
-  section       Section       @relation(fields: [sectionId], references: [id])
+  section       Section       @relation(fields: [sectionId], references: [id], onDelete: Cascade)
 }
