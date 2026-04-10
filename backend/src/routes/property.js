@@ -12,7 +12,7 @@ const router = express.Router();
 // Protection des routes avec authMiddleware
 router.get('/', authMiddleware, getProperty);
 router.post('/', authMiddleware, createProperty);
-router.put('/:id', authMiddleware, updateProperty);
-router.delete('/:id', authMiddleware, deleteProperty);
+router.put('/', authMiddleware, updateProperty);
+router.delete('/', authMiddleware, deleteProperty);
 
 export default router;

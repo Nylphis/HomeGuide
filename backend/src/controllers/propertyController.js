@@ -83,11 +83,9 @@ const updateProperty = async (req, res) => {
     }
 };
 
-// Supprimer une section
+// Supprimer la propriété du propriétaire connecté
 const deleteProperty = async (req, res) => {
     try {
-        const { name, description, slug } = req.body;
-
         const property = await prisma.property.findUnique({
             where: {userId: req.userId}
         });
@@ -96,8 +94,9 @@ const deleteProperty = async (req, res) => {
             return res.status(404).json({error: 'Propriété introuvable'});
         }
 
+        // Supprime la propriété (et ses sections)
         await prisma.property.delete({
-            where: {id: parseInt(id)}
+            where: {userId: req.userId}
         });
 
         res.json({message: "Propriété supprimée"});
@@ -108,4 +107,4 @@ const deleteProperty = async (req, res) => {
     }
 };
 
-export { getProperty, createProperty, updateProperty, deleteProperty}
+export { getProperty, createProperty, updateProperty, deleteProperty};
