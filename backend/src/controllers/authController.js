@@ -73,5 +73,27 @@ const login = async (req, res) => {
     }
 };
 
+// Suppression du compte
+const deleteAccount = async (req, res) => {
+    try {
+        // Supprime la propriété associée et ses sections (deleteMany ne plante pas s'il n'existe pas d'enregistrement)
+        await prisma.property.deleteMany({
+            where: {userId: req.userId}
+        });
+
+        // Supprimer l'utilisateur
+        await prisma.user.delete({
+            where: {id: req.userId}
+        });
+
+        res.json({message: 'Compte supprimé'});
+    }
+
+    catch (error) {
+        console.error(error);
+        res.status(500).json({error: 'Erreur serveur'})
+    }
+};
+
 // Partage des valeurs avec les autres fichiers (pas de duplicatas)
-export { register, login };
+export { register, login, deleteAccount};
