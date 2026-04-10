@@ -37,6 +37,7 @@ const register = async (req, res) => {
     }
 };
 
+// Gestion de la connexion
 const login = async (req, res) => {
     try {
         const { email, password } = req.body;
