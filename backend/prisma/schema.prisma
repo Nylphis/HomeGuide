@@ -34,6 +34,9 @@ model Section {
   title         String        
   order         Int           @default(0)
   createdAt     DateTime      @default(now())
+  parentId      Int?
+  parent        Section?      @relation("SubSections", fields: [parentId], references:[id], onDelete: Cascade)
+  children      Section[]     @relation("SubSections")
   propertyId    Int
   property      Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
   contents      Content[]

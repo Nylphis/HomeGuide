@@ -4,9 +4,19 @@ import prisma from "../prismaClient.js";
 const getSections = async (req, res) => {
     try {
         const sections = await prisma.section.findMany({
-            where: {property: {userId: req.userId}},
+            where: {
+                property: {userId: req.userId},
+                parentId: null}, // Ne récupère que les sections principales
             orderBy: {order: 'asc'},
-            include: {contents: true}
+            include: {
+                contents: true,
+                children: { // Inclue les sous-sections
+                    orderBy: {order: 'asc'},
+                    include: {
+                        contents: true // Contenu des sous-sections
+                    }
+                }
+            }
         });
 
         res.json({ sections })
@@ -20,7 +30,7 @@ const getSections = async (req, res) => {
 // Créé une section
 const createSection = async (req, res) => {
     try {
-        const { title, order } = req.body;
+        const { title, order, parentId } = req.body;
 
         // Récupère la propriété du priopriétaire connecté
         const property = await prisma.property.findUnique({
@@ -31,10 +41,24 @@ const createSection = async (req, res) => {
             return res.status(404).json({error: 'Propriété introuvable'});
         }
 
+        if(parentId) {
+            const parentSection = await prisma.section.findFirst({
+                where: {
+                    id: parseInt(parentId),
+                    property: {userId: req.userId}
+                }
+            });
+
+            if (!parentSection) {
+                return res.status(404).json({error: 'Section parente introuvable'})
+            }
+        }
+
         const section = await prisma.section.create({
             data: {
                 title, 
                 order: order || 0,
+                parentId: parentId ? parseInt(parentId) : null,
                 propertyId: property.id
             }
         });
