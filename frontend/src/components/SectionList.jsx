@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import api  from '../api/axios.js';
+import ContentForm from './ContentForm.jsx';
 
 // Affiche une section individuelle avec deux modes : Affichage et Edition
 // SectionItem est récursif pour afficher les sous-sections
@@ -7,6 +8,8 @@ function SectionItem({ section, onDelete, onUpdate }) {
     const [isEditing, setIsEditing] = useState(false);
     const [title, setTitle] = useState(section.title);
     const [error, setError] = useState('');
+    const [contents, setContents] = useState(section.contents || []);
+    const [showContent, setShowContent] = useState(false);
 
     const handleUpdate = async (e) => {
         e.preventDefault();
@@ -39,6 +42,19 @@ function SectionItem({ section, onDelete, onUpdate }) {
         }
     };
 
+    const handleDeleteContent = async (contentId) => {
+        if (!window.confirm('Supprimer ce contenu ?')) return;
+
+        try {
+            await api.delete(`/sections/${section.id}/content/${contentId}`);
+            setContents(contents.filter((c) => c.id !== contentId));
+        }
+        
+        catch (error) {
+            setError(error.response?.data?.error || 'Erreur serveur');
+        }
+    };
+
     return (
         <div>
             {isEditing ? (
@@ -58,6 +74,30 @@ function SectionItem({ section, onDelete, onUpdate }) {
                     <span>{section.title}</span>
                     <button onClick={() => setIsEditing(true)}>Modifier</button>
                     <button onClick={handleDelete}>Supprimer</button>
+                    <button onClick={() => setShowContent(!showContent)}>
+                        {showContent ? 'Masquer contenu' : 'Gérer contenu'}
+                    </button>
+                </div>
+            )}
+
+            {/* Contenu de la section */}
+            {showContent && (
+                <div style={{marginLeft: '20px'}}>
+                    {contents.map((content) => (
+                        <div key={content.id}>
+                            <span>[{content.lang.toUpperCase()}] {content.body}</span>
+                            <button onClick={() => handleDeleteContent(content.id)}>Supprimer</button>
+                        </div>
+                    ))}
+                    <ContentForm
+                        sectionId={section.id}
+                        contents={contents}
+                        onSave={(newContent) => {
+                            const updatedContents = [...contents, newContent];
+                            setContents(updatedContents);
+                        }}
+                        onDelete={(contentId) => setContents(contents.filter((c) => c.id !== contentId))}
+                    />
                 </div>
             )}
 
