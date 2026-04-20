@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Children, useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../api/axios.js';
 import PropertyForm from '../components/PropertyForm.jsx';
@@ -42,6 +42,44 @@ function Dashboard() {
         navigate('/login');
     };
 
+    const updateSectionInTree = (sections, updated) => {
+        return sections.map((section) => {
+            if (section.id === updated.id) {
+                // On trouve la section et on la remplace en gardant ses enfants
+                return {...updated, children: section.children};
+            }
+            if (section.children && section.children.length > 0) {
+                // On parcourt les enfants
+                return {
+                    ...section, children: updateSectionInTree(section.children, updated)
+                };
+            }
+            return section;
+        });
+    };
+
+    const addSectionToTree = (sections, newSection) => {
+        // Si pas de parents, alors section principale
+        if (!newSection.parentId) {
+            return [...sections, newSection];
+        }
+
+        // Possède un parent : on la place au bon endroit dans la hiérarchie
+        return sections.map((section) => {
+            if (section.id === newSection.parentId) {
+                return {
+                    ...section, children: [...(section.children || []), newSection]
+                };
+            }
+            if (section.children && section.children.length > 0) {
+                return {
+                    ...section, children: addSectionToTree(section.children, newSection)
+                };
+            }
+            return section;
+        });
+    };
+
     if (loading) return <p>Chargement...</p>;
 
     return (
@@ -63,10 +101,11 @@ function Dashboard() {
                     <SectionList
                         sections={sections}
                         onDelete={(id) => setSections(sections.filter(s => s.id !== id))}
-                        onUpdate={(updated) => setSections(sections.map(s => s.id === updated.id ? updated : s))}
+                        onUpdate={(updated) => setSections(updateSectionInTree(sections, updated))}
                     />
                     <SectionForm
-                        onSave={(newSection) => setSections([...sections, newSection])}
+                        sections={sections}
+                        onSave={(newSection) => setSections(addSectionToTree(sections, newSection))}
                     />
                 </>
             )}
