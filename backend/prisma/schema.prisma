@@ -1,6 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -10,43 +7,150 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ─────────────────────────────────────────────
+// USER
+// ─────────────────────────────────────────────
+
 model User {
-  id            Int           @id @default(autoincrement())
-  email         String        @unique
-  password      String
-  createdAt     DateTime      @default(now())
-  property      Property?
+  id         Int       @id @default(autoincrement())
+  email      String    @unique
+  password   String
+  createdAt  DateTime  @default(now())
+  property   Property?
 }
+
+// ─────────────────────────────────────────────
+// PROPERTY  (étapes 1, 2, 3 de la création du guide)
+// ─────────────────────────────────────────────
 
 model Property {
-  id            Int           @id @default(autoincrement())
-  name          String
-  description   String?
-  slug          String        @unique
-  createdAt     DateTime      @default(now())
-  userId        Int           @unique
-  user          User          @relation(fields: [userId], references: [id])
-  sections      Section[]
+  id           Int           @id @default(autoincrement())
+  // Étape 1 — Property
+  name         String
+  slug         String        @unique
+  propertyType String        @default("HOUSE")
+  // ^ valeurs : APARTMENT | HOUSE | VILLA | CHALET | LOFT | OTHER
+
+  // Étape 2 — Location
+  address      String?
+  city         String?
+  country      String?
+  latitude     Float?
+  longitude    Float?
+
+  // Étape 3 — Environment
+  // Stocké en JSON string
+  // SQLite ne supporte pas les arrays natifs donc on parse côté backend
+  environments String        @default("[]")
+  // ^ valeurs possibles dans le tableau : COUNTRYSIDE | MOUNTAIN | SEASIDE | CITY | LAKE | FOREST
+
+  // Infos générales
+  description  String?
+  photoUrl     String?
+  wifiPassword String?
+
+  // À quelle étape en est le propriétaire (1 à 7)
+  onboardingStep Int         @default(1)
+
+  createdAt    DateTime      @default(now())
+  userId       Int           @unique
+  user         User          @relation(fields: [userId], references: [id])
+
+  sections     Section[]
+  conveniences Convenience[]
+  guestTokens  GuestToken[]
 }
+
+// ─────────────────────────────────────────────
+// SECTION  (étapes 4, 6, 7 : Rooms / Access / Activities)
+// ─────────────────────────────────────────────
 
 model Section {
-  id            Int           @id @default(autoincrement())
-  title         String        
-  order         Int           @default(0)
-  createdAt     DateTime      @default(now())
-  parentId      Int?
-  parent        Section?      @relation("SubSections", fields: [parentId], references:[id], onDelete: Cascade)
-  children      Section[]     @relation("SubSections")
-  propertyId    Int
-  property      Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
-  contents      Content[]
+  id         Int       @id @default(autoincrement())
+
+  // À quelle étape appartient cette section
+  category   String    @default("ROOM")
+  // ^ valeurs : ROOM | ACCESS | ACTIVITY
+
+  // Noms bilingues
+  titleEn    String
+  titleFr    String
+
+  // Métadonnées Rooms
+  roomType   String?
+  // ^ valeurs (category=ROOM) : KITCHEN | BEDROOM | BATHROOM | LIVING | GARDEN | POOL | OTHER
+  // ^ valeurs (category=ACCESS) : DOOR | GATE | PARKING | ELEVATOR | LOCKER | OTHER
+  // ^ valeurs (category=ACTIVITY) : RESTAURANT | SPORT | CULTURE | SHOPPING | NATURE | OTHER
+
+  isPriority Boolean   @default(false)
+  rank       Int       @default(0)
+  photoUrl   String?
+
+  createdAt  DateTime  @default(now())
+
+  // Sous-sections (relation parent/enfant avec une autre section)
+  parentId   Int?
+  parent     Section?  @relation("SubSections", fields: [parentId], references: [id], onDelete: Cascade)
+  children   Section[] @relation("SubSections")
+
+  propertyId Int
+  property   Property  @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  contents     Content[]
 }
 
+// ─────────────────────────────────────────────
+// CONTENT  (le contenu d'une section)
+// ─────────────────────────────────────────────
+
 model Content {
-  id            Int           @id @default(autoincrement())
-  body          String
-  lang          String        @default("fr")
-  createdAt     DateTime      @default(now())
-  sectionId     Int
-  section       Section       @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  id         Int      @id @default(autoincrement())
+
+  // Bilingue sur un seul enregistrement plutôt qu'un content par langue
+  titleEn    String
+  titleFr    String
+  descEn     String?
+  descFr     String?
+
+  isPriority Boolean  @default(false)
+  order      Int      @default(0)
+
+  createdAt  DateTime @default(now())
+
+  sectionId  Int
+  section    Section  @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+}
+
+// ─────────────────────────────────────────────
+// CONVENIENCE  (étape 5 — services associés à la propriété)
+// ─────────────────────────────────────────────
+
+model Convenience {
+  id         Int      @id @default(autoincrement())
+
+  type       String
+  // ^ valeurs : PARKING | ELEVATOR | CLEANING | POOL | BIKE | WIFI | BBQ | WASHING_MACHINE | DRYER | DISHWASHER | OTHER
+
+  available  Boolean  @default(true)
+  note       String?  // détails optionnels
+
+  createdAt  DateTime @default(now())
+
+  propertyId Int
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+}
+
+// ─────────────────────────────────────────────
+// GUEST TOKEN  (accès invité temporaire)
+// ─────────────────────────────────────────────
+
+model GuestToken {
+  id         Int       @id @default(autoincrement())
+  token      String    @unique @default(cuid())
+  label      String?
+  expiresAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  propertyId Int
+  property   Property  @relation(fields: [propertyId], references: [id], onDelete: Cascade)
 }

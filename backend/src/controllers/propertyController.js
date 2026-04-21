@@ -31,14 +31,34 @@ const generateSlug = async (name) => {
 const getProperty = async (req, res) => {
     try {
         const property = await prisma.property.findUnique({
-            where: {userId: req.userId}
+            where: {userId: req.userId},
+            include: {
+                sections: {
+                    where: {parentId: null},
+                    orderBy: {rank: 'asc'},
+                    include: {
+                        contents: true,
+                        children: {
+                            orderBy: {rank: 'asc'},
+                            include: {contents: true}
+                        }
+                    }
+                },
+                conveniences: true
+            }
         });
 
         if(!property) {
             return res.status(404).json({error: 'Propriété introuvable'});
         }
 
-        res.json({ property })
+        // Parse le champ environnements (stocké en JSON string en SQLite)
+        const parsed = {
+            ...property,
+            environments: JSON.parse(property.environments || '[]')
+        };
+
+        res.json({ property: parsed })
     }
     catch (error) {
         return res.status(500).json({error: 'Erreur serveur'});
@@ -48,7 +68,19 @@ const getProperty = async (req, res) => {
 // Créer la propriété du propriétaire connecté
 const createProperty = async (req, res) => {
     try {
-        const { name, description } = req.body;
+        const {
+            name, 
+            description,
+            propertyType,
+            address,
+            city,
+            country,
+            latitude,
+            longitude,
+            environments,
+            wifiPassword,
+            photoUrl
+        } = req.body;
 
         // Check s'il existe déjà une propriété
         const existingProperty = await prisma.property.findUnique({
@@ -68,11 +100,25 @@ const createProperty = async (req, res) => {
                 name,
                 description,
                 slug,
+                propertyType:   propertyType    ||  'HOUSE',
+                address:        address         ||  null,
+                city:           city            ||  null,
+                country:        country         ||  null,
+                latitude:       latitude        ||  null,
+                longitude:      longitude       ||  null,
+                environments: JSON.stringify(environments || []),
+                wifiPassword:   wifiPassword    ||  null,
+                photoUrl:       photoUrl        ||  null,
                 userId: req.userId
             }
         });
 
-        res.status(201).json({ property });
+        res.status(201).json({
+            property: {
+                ...property,
+                environments: environments || []
+            }
+        });
     }
     catch (error) {
         return res.status(500).json({error: 'Erreur serveur'});
