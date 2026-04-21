@@ -128,7 +128,21 @@ const createProperty = async (req, res) => {
 // Modifier la propriété du propriétaire connecté
 const updateProperty = async (req, res) => {
     try {
-        const { name, description, updateSlug } = req.body;
+        const {
+            name,
+            description,
+            propertyType,
+            address,
+            city,
+            country,
+            latitude,
+            longitude,
+            environments,
+            wifiPassword,
+            photoUrl,
+            onboardingStep,
+            updateSlug
+        } = req.body;
 
         const property = await prisma.property.findUnique({
             where: {userId: req.userId}
@@ -139,14 +153,34 @@ const updateProperty = async (req, res) => {
         }
 
         // Génère un nouveau slug si le propriétaire le souhaite
-        const slug = updateSlug ? await generateSlug(name) : property.slug;
+        const slug = updateSlug ? await generateSlug(name ?? property.name) : property.slug;
 
         const updated = await prisma.property.update({
             where: {userId: req.userId},
-            data: {name, description, slug}
+            data: {
+                // On ne met à jour que ce qui est fourni dans le body, ?? conserve la valeur existante si le champs est absent
+                name:           name            ??  property.name,
+                description:    description     ??  property.description,
+                propertyType:   propertyType    ??  property.propertyType,
+                address:        address         ??  property.address,
+                city:           city            ??  property.city,
+                country:        country         ??  property.country,
+                latitude:       latitude        ??  property.latitude,
+                longitude:      longitude       ??  property.longitude,
+                environments:   environments !== undefined ? JSON.stringify(environments) : property.environments,
+                wifiPassword:   wifiPassword    ??  property.wifiPassword,
+                photoUrl:       photoUrl        ??  property.photoUrl,
+                onboardingStep: onboardingStep  ??  property.onboardingStep,
+                slug
+            }
         });
 
-        res.json({property: updated})
+        res.json({
+            property: {
+                ...updated,
+                environments: JSON.parse(updated.environments || '[]')
+            }
+        });
     }
     catch (error) {
         return res.status(500).json({error: 'Erreur serveur'});
