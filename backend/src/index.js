@@ -6,6 +6,8 @@ import authRoutes from './routes/auth.js';
 import propertyRoutes from './routes/property.js';
 import sectionRoutes from './routes/sections.js';
 import contentRoutes from './routes/content.js';
+import convenienceRoutes from './routes/convenience.js';
+import publicRoutes from './routes/public.js';
 
 // Chargement des variables d'environnement
 dotenv.config();
@@ -22,6 +24,10 @@ app.use('/api/auth', authRoutes);
 app.use('/api/property', propertyRoutes);
 app.use('/api/sections', sectionRoutes);
 app.use('/api/sections/:sectionId/content', contentRoutes);
+app.use('/api/conveniences', convenienceRoutes);
+
+// Route public, pas d'authentification
+app.use('/api/public', publicRoutes);
 
 // Route de test pour vérifier que le serveur tourne, sera à l'adresse "http[...]/api/health"
 app.get('/api/health', (req, res) => {

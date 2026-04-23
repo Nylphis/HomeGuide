@@ -18,7 +18,8 @@ const getContents = async (req, res) => {
         }
 
         const contents = await prisma.content.findMany({
-            where: {sectionId: parseInt(sectionId)}
+            where: {sectionId: parseInt(sectionId)},
+            orderBy: {order: 'asc'}
         });
 
         res.json({contents});
@@ -34,7 +35,19 @@ const getContents = async (req, res) => {
 const createContent = async (req, res) => {
     try {
         const { sectionId } = req.params;
-        const { body, lang } = req.body;
+        const {
+            titleEn,
+            titleFr,
+            descEn,
+            descFr,
+            isPriority,
+            order
+        } = req.body;
+
+        // titleEn est obligatoire
+        if (!titleEn) {
+            return res.status(400).json({error: 'Le titre en anglais est obligatoire'});
+        }
 
         // Vérifier que la section appartient bien à ce propriétaire
         const section = await prisma.section.findFirst({
@@ -48,27 +61,14 @@ const createContent = async (req, res) => {
             return res.status(404).json({error: 'Section introuvable'});
         }
 
-        // Vérifier que la langue est valide
-        if (!['fr', 'en'].includes(lang)) {
-            return res.status(400).json({error: 'Langue invalide, utilisez fr ou en'})
-        }
-
-        // Vérifier qu'il n'y a pas déjà un contenu dans cette langue pour cette section
-        const existingContent = await prisma.content.findFirst({
-            where: {
-                sectionId: parseInt(sectionId),
-                lang
-            }
-        });
-
-        if (existingContent) {
-            return res.status(400).json({error: `Contenu en ${lang} déjà existant pour cette section`});
-        }
-
         const content = await prisma.content.create({
             data: {
-                body,
-                lang,
+                titleEn,
+                titleFr:    titleFr     || null,
+                descEn:     descEn      || null,
+                descFr:     descFr      || null,
+                isPriority: isPriority  ?? false,
+                order:      order       ?? 0,
                 sectionId: parseInt(sectionId)
             }
         });
@@ -85,7 +85,14 @@ const createContent = async (req, res) => {
 const updateContent = async (req, res) => {
     try {
         const { sectionId, contentId } = req.params;
-        const { body } = req.body;
+        const {
+            titleEn,
+            titleFr,
+            descEn,
+            descFr,
+            isPriority,
+            order
+        } = req.body;
 
         // Vérifier que la section appartient bien à ce propriétaire
         const section = await prisma.section.findFirst({
@@ -99,9 +106,28 @@ const updateContent = async (req, res) => {
             return res.status(404).json({error: 'Section introuvable'});
         }
 
+        // Récupérer le content existant pour préserver les champs vides / non fournis
+        const existing = await prisma.content.findFirst({
+            where: {
+                id: parseInt(contentId),
+                sectionId: parseInt(sectionId)
+            }
+        });
+
+        if (!existing) {
+            return res.status(404).json({error: 'Contenu introuvable'});
+        }
+
         const updated = await prisma.content.update({
             where: {id: parseInt(contentId)},
-            data: {body}
+            data: {
+                titleEn:    titleEn     ?? existing.titleEn,
+                titleFr:    titleFr     ?? existing.titleFr,
+                descEn:     descEn      ?? existing.descEn,
+                descFr:     descFr      ?? existing.descFr,
+                isPriority: isPriority  ?? existing.isPriority,
+                order:      order       ?? existing.order
+            }
         });
 
         res.json({content: updated});

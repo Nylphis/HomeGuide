@@ -138,6 +138,8 @@ model Convenience {
 
   propertyId Int
   property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@unique([propertyId, type])
 }
 
 // ─────────────────────────────────────────────
