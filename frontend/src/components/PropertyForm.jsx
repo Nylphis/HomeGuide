@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import api  from '../api/axios.js';
-import prisma from '../../../backend/src/prismaClient.js';
 
 function PropertyForm({ property, onSave }) {
     // Si property existe, on pré remplit avec son nom, sinon on laisse le champs vide (pareil pour desciption)

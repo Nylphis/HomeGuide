@@ -1,9 +1,10 @@
-import { Children, useEffect, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../api/axios.js';
-import PropertyForm from '../components/PropertyForm.jsx';
-import SectionList from '../components/SectionList.jsx';
-import SectionForm from '../components/SectionForm.jsx';
+import DashboardHeader from '../components/dashboard/DashboardHeader.jsx';
+import DashboardStats from '../components/dashboard/DashboardStats.jsx';
+import PropertyBanner from '../components/dashboard/PropertyBanner.jsx';
+import RoomList from '../components/dashboard/RoomList.jsx';
 
 function Dashboard() {
     const [property, setProperty] = useState(null);
@@ -21,8 +22,7 @@ function Dashboard() {
         try {
             const propertyRes = await api.get('/property');
             setProperty(propertyRes.data.property);
-            const sectionsRes = await api.get('/sections');
-            setSections(sectionsRes.data.sections);
+            setSections(propertyRes.data.property.sections || []);
         }
 
         catch (error) {
@@ -42,73 +42,106 @@ function Dashboard() {
         navigate('/login');
     };
 
-    const updateSectionInTree = (sections, updated) => {
-        return sections.map((section) => {
-            if (section.id === updated.id) {
-                // On trouve la section et on la remplace en gardant ses enfants
-                return {...updated, children: section.children};
-            }
-            if (section.children && section.children.length > 0) {
-                // On parcourt les enfants
-                return {
-                    ...section, children: updateSectionInTree(section.children, updated)
-                };
-            }
-            return section;
-        });
-    };
+    if (loading) {
+        return (
+            <div style={{
+                minHeight: '100vh',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontFamily: 'var(--font-body)',
+                color: 'var(--muted)',
+            }}>
+                Chargement...
+            </div>
+        );
+    }
 
-    const addSectionToTree = (sections, newSection) => {
-        // Si pas de parents, alors section principale
-        if (!newSection.parentId) {
-            return [...sections, newSection];
-        }
-
-        // Possède un parent : on la place au bon endroit dans la hiérarchie
-        return sections.map((section) => {
-            if (section.id === newSection.parentId) {
-                return {
-                    ...section, children: [...(section.children || []), newSection]
-                };
-            }
-            if (section.children && section.children.length > 0) {
-                return {
-                    ...section, children: addSectionToTree(section.children, newSection)
-                };
-            }
-            return section;
-        });
-    };
-
-    if (loading) return <p>Chargement...</p>;
+    if (!property) {
+        return (
+            <div style={{
+                minHeight: '100vh',
+                background: 'var(--bg)',
+                display: 'flex',
+                flexDirection: 'column',
+            }}>
+                <DashboardHeader onLogout={handleLogout}/>
+                <div style={{
+                    flex: 1,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexDirection: 'column',
+                    gap: 16,
+                    padding: 24,
+                }}>
+                    <div style={{
+                        fontFamily: 'var(--font-display)',
+                        fontSize: 24,
+                        color: 'var(--text)',
+                    }}>
+                        Bienvenue sur HomeGuide
+                    </div>
+                    <p style={{
+                        fontFamily: 'var(--font-body)',
+                        fontSize: 13,
+                        color: 'var(--muted)',
+                        textAlign: 'center',
+                        maxWidth: 400,
+                    }}>
+                        Vous n'avez pas encore de propriété. Commencez par créer votre guide en quelques étapes.
+                    </p>
+                    <button
+                        style={{
+                            fontFamily: 'var(--font-body)',
+                            fontWeight: 700,
+                            fontSize: 13,
+                            letterSpacing: '0.04em',
+                            textTransform: 'uppercase',
+                            borderRadius: 999,
+                            border: 'none',
+                            cursor: 'pointer',
+                            padding: '12px 26px',
+                            background: 'var(--accent)',
+                            color: '#FFF',
+                        }}
+                        onClick={() => navigate('/onboarding')}
+                    >
+                        Créer mon guide →
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
     return (
-        <div>
-            <div>
-                <h1>Dashboard</h1>
-                <button onClick={handleLogout}>Se déconnecter</button>
+        <div style={{
+            minHeight: '100vh',
+            background: 'var(--bg)',
+            display: 'flex',
+            flexDirection: 'column',
+        }}>
+            <DashboardHeader onLogout={handleLogout}/>
+
+            <div style={{
+                maxWidth: 880,
+                margin: '0 auto',
+                padding: '28px 24px',
+                width: '100%',
+            }}>
+                <DashboardStats sections={sections}/>
+
+                <PropertyBanner
+                    property={property}
+                    sections={sections}
+                    onEdit={() => navigate('/onboarding')}
+                />
+
+                <RoomList
+                    sections={sections}
+                    onSectionsChange={setSections}
+                />
             </div>
-
-            {/* PropertyForm reçoit la propriété actuelle et une fonction pour la mettre à jour */}
-            <PropertyForm
-                property={property}
-                onSave={(updateProperty) => setProperty(updateProperty)}
-            />
-
-            {property && (
-                <>
-                    {/* SectionList reçoit les sections et des fonctions pour les modifier */}
-                    <SectionList
-                        sections={sections}
-                        onDelete={(id) => setSections(sections.filter(s => s.id !== id))}
-                        onUpdate={(updated) => setSections(updateSectionInTree(sections, updated))}
-                    />
-                    <SectionForm
-                        sections={sections}
-                        onSave={(newSection) => setSections(addSectionToTree(sections, newSection))}
-                    />
-                </>
-            )}
         </div>
     );
 }

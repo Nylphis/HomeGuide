@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../api/axios.js';
+import Input from '../components/ui/Input.jsx';
+import Button from '../components/ui/Button.jsx';
 
 function LoginPage() {
     const [email, setEmail] = useState('');
@@ -26,31 +28,89 @@ function LoginPage() {
     };
 
     return (
-        <div>
-            <h1>Connexion</h1>
-            <form onSubmit={handleSubmit}>
-                <div>
-                    <label>Email</label>
-                    <input
-                        type='email'
+        <div style={{
+            minHeight: '100vh',
+            background: 'var(--bg)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 24,
+        }}>
+            <div style={{
+                background: 'var(--surface)',
+                borderRadius: 'var(--radius-lg)',
+                boxShadow: 'var(--shadow-md)',
+                padding: '40px 36px',
+                width: '100%',
+                maxWidth: 400,
+            }}>
+                {/* Logo texte */}
+                <div style={{
+                    fontFamily: 'var(--font-display)',
+                    fontSize: 24,
+                    fontWeight: 700,
+                    color: 'var(--primary)',
+                    marginBottom: 8,
+                }}>
+                    Home<span style={{ color: 'var(--accent)' }}>Guide</span>
+                </div>
+
+                <p style={{
+                    fontFamily: 'var(--font-body)',
+                    fontSize: 13,
+                    color: 'var(--muted)',
+                    marginBottom: 28,
+                }}>
+                    Connectez-vous à votre espace propriétaire
+                </p>
+
+                <form onSubmit={handleSubmit}>
+                    <Input
+                        label="Email"
+                        type="email"
+                        placeholder="votre@email.com"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        onChange={setEmail}
                         required
                     />
-                </div>
-                <div>
-                    <label>Mot de passe</label>
-                    <input
-                        type='password'
+                    <Input
+                        label="Mot de passe"
+                        type="password"
+                        placeholder="••••••••"
                         value={password}
-                        onChange={(e) => setPassword(e.target.value)}
+                        onChange={setPassword}
                         required
                     />
-                </div>
-                {error && <p>{error}</p>}
-                <button type='submit'>Se connecter</button>
-            </form>
-            <p>Pas encore de compte ? <Link to='/register'>S'inscrire</Link></p>
+
+                    {error && (
+                        <p style={{
+                            fontFamily: 'var(--font-body)',
+                            fontSize: 12,
+                            color: 'var(--error)',
+                            marginBottom: 16,
+                        }}>
+                            {error}
+                        </p>
+                    )}
+
+                    <Button type="submit" style={{ width: '100%' }}>
+                        Se connecter
+                    </Button>
+                </form>
+
+                <p style={{
+                    fontFamily: 'var(--font-body)',
+                    fontSize: 12,
+                    color: 'var(--muted)',
+                    marginTop: 20,
+                    textAlign: 'center',
+                }}>
+                    Pas encore de compte ?{' '}
+                    <Link to="/register" style={{ color: 'var(--accent)', fontWeight: 700 }}>
+                        S'inscrire
+                    </Link>
+                </p>
+            </div>
         </div>
     );
 }

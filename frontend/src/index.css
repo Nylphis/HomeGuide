@@ -1,9 +1,60 @@
-* {
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lato:wght@300;400;700&display=swap');
+
+/* ─── Variables design system ─── */
+:root {
+  /* Couleurs */
+  --bg:             #FAF7F2;
+  --surface:        #FFFFFF;
+  --surface-alt:    #F5F0EA;
+  --primary:        #2A1810;
+  --accent:         #C4794A;
+  --accent-light:   #F5E8DF;
+  --secondary:      #5E8B72;
+  --secondary-light:#D8ECE3;
+
+  /* Neutres */
+  --n100:           #EAE2D6;
+  --n200:           #D0C4B4;
+  --n400:           #9E8E7E;
+  --n600:           #6B5E54;
+
+  /* Sémantiques */
+  --success:        #5E8B72;
+  --warning:        #C4A84A;
+  --error:          #B84040;
+  --text:           #2A1810;
+  --muted:          #6B5E54;
+
+  /* Typographie */
+  --font-display:   'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body:      'Lato', 'Helvetica Neue', Arial, sans-serif;
+
+  /* Formes & ombres */
+  --radius:         4px;
+  --radius-lg:      8px;
+  --shadow:         0 2px 12px rgba(42, 24, 16, 0.08);
+  --shadow-md:      0 6px 24px rgba(42, 24, 16, 0.12);
+}
+
+/* ─── Reset & base ─── */
+*, *::before, *::after {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
 }
 
 body {
-  font-family: sans-serif;
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
 }
+
+/* ─── Scrollbar custom ─── */
+::-webkit-scrollbar        { width: 6px; height: 6px; }
+::-webkit-scrollbar-track  { background: transparent; }
+::-webkit-scrollbar-thumb  { background: rgba(42, 24, 16, 0.15); border-radius: 3px; }
