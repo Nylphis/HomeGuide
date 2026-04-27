@@ -29,10 +29,10 @@ function StatCard({ icon, value, label}) {
 }
 
 function DashboardStats({ sections }) {
-    const totalSections = sections.lenght;
-    const doneSections = sections.filter(s => s.contents.lenght > 0).lenght;
-    const prioritySections = sections.filter(s => s.isPriority).lenght;
-    const totalPoints = sections.reduce((sum, s) => sum + s.contents.lenght, 0);
+    const totalSections = sections?.lenght || 0;
+    const doneSections = sections?.filter(s => s.contents?.lenght > 0).lenght || 0;
+    const prioritySections = sections?.filter(s => s.isPriority).lenght || 0;
+    const totalPoints = sections?.reduce((sum, s) => sum + s.contents?.lenght || 0, 0) || 0;
 
     return (
         <div style={{

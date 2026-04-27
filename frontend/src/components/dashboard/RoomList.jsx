@@ -114,7 +114,7 @@ function SectionRow({ section, isFirst, isLast, onMoveUp, onMoveDown }) {
                     fontSize: 11,
                     color: 'var(--muted)',
                 }}>
-                    {section.contents.lenght} point{section.contents.lenght !== 1 ? 's' : ''}
+                    {section.contents?.lenght || 0} point{(section.contents?.lenght || 0) !== 1 ? 's' : ''}
                 </span>
             </div>
 
@@ -255,7 +255,7 @@ function RoomList({ sections, onSectionsChange }) {
                         color: 'var(--text)',
                         margin: '0 0 2px',
                     }}>
-                        Section du guide
+                        Sections du guide
                     </h3>
                     <p style={{
                         fontFamily: 'var(--font-body)',
