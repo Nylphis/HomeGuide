@@ -41,10 +41,11 @@ function OnboardingPage() {
         
         catch (error) {
             if (error.response?.status === 404) {
-                // Pas encore de propriété donc on reste à l'étape 1
+                // Pas encore de propriété donc on reste à l'étape 1 avec property = null
+                setProperty(null);
                 setCurrentStep(1);
             }
-            if (error.response?.status === 401) {
+            else if (error.response?.status === 401) {
                 navigate('/login');
             }
         }
@@ -57,20 +58,32 @@ function OnboardingPage() {
     // Appelé par chaque étape quand le propriétaire clique sur "Suivant"
     const handleStepSave = async (stepData) => {
         setSaving(true);
-
         try {
             let res;
             if (property) {
+                // Mise à jour si une propriété existe
                 res = await api.put('/property', {
                     ...stepData,
                     onboardingStep: Math.max(property.onboardingStep || 1, currentStep + 1)
                 });
             }
-            else {
-                res= await api.post('/property', {
+            else if (stepData.name) {
+                // Si pas de propriété mais un nom, on crée
+                res = await api.post('/property', {
                     ...stepData,
                     onboardingStep: 2
                 });
+            }
+            else {
+                // Pas de propriété et pas de nom, on avant sans sauvegarder (cas uniquement des placeholders avant les étapes réelles)
+                if (currentStep === 7) {
+                    navigate('/dashboard');
+                }
+                else {
+                    setCurrentStep(prev => prev + 1)
+                }
+                setSaving(false);
+                return;
             }
 
             setProperty(res.data.property);
@@ -101,7 +114,7 @@ function OnboardingPage() {
     };
 
     const handleBack = () => {
-        if (currentStep > 1) setCurrentStep(prev = prev - 1);
+        if (currentStep > 1) setCurrentStep(prev => prev - 1);
     };
 
     const stepProps = {data: property, onSave: handleStepSave, saving};

@@ -121,6 +121,8 @@ const createProperty = async (req, res) => {
         });
     }
     catch (error) {
+        //return res.status(500).json({error: 'Erreur serveur'});
+        console.error('Erreur détaillée:', error);
         return res.status(500).json({error: 'Erreur serveur'});
     }
 };
@@ -183,6 +185,8 @@ const updateProperty = async (req, res) => {
         });
     }
     catch (error) {
+        //return res.status(500).json({error: 'Erreur serveur'});
+        console.error('Erreur détaillée:', error);
         return res.status(500).json({error: 'Erreur serveur'});
     }
 };

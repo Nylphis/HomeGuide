@@ -138,6 +138,19 @@ function OnboardingLayout({
                 alignItems: 'center',
                 flexShrink: 0,
             }}>
+                {children}
+            </div>
+
+            {/* Footer */}
+            <div style={{
+                background: 'var(--surface)',
+                borderTop: '1px solid var(--n100)',
+                padding: '16px 28px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexShrink: 0,
+            }}>
                 <Button variant="secondary" onClick={onBack} disabled={currentStep === 1}>
                     ← Précédent
                 </Button>
