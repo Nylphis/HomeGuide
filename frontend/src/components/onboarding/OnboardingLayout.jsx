@@ -1,7 +1,7 @@
 import Button from "../ui/Button.jsx";
 
 function StepCircle({ step, currentStep, maxStep, onClick }) {
-    const isDone = step.id < currentStep && maxStep.id <= maxStep;
+    const isDone = step.id < currentStep;
     const isCurrent = step.id === currentStep;
     const isClickable = step.id <= maxStep;
 
@@ -163,8 +163,9 @@ function OnboardingLayout({
                 }}>
                     Étape {currentStep} sur {steps.length}
                 </span>
-                {/* Le bouton suivant est géré par chaque étape via un submit de form */}
-                <div id="onboarding-next-portal"/>
+                <Button type="button" onClick={() => document.getElementById('onboarding-step-form')?.requestSubmit()} disabled={saving}>
+                    {saving ? 'Sauvegarde...' : 'Étape suivante →'}
+                </Button>
             </div>
         </div>
     );

@@ -372,30 +372,42 @@ function SectionPanel({
         setTitleFr(section?.titleFr || '');
     }, [section?.id]);
 
-    if (!section) return (
-        <div style={{
-            flex: 1,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexDirection: 'column',
-            gap: 16,
-            color: 'var(--muted)',
-            fontFamily: 'var(--font-body)',
-            fontSize: 13,
-        }}>
+    if (!section) {
+        return (
+            <form
+            id="onboarding-step-form"
+            onSubmit={e => { e.preventDefault(); onNext(); }}
+            style={{
+                flex: 1,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexDirection: 'column',
+                gap: 16
+            }}>
             <span style={{fontSize: 32}}>🛋</span>
-            Sélectionez une section ou créez-en une nouvelle.
-        </div>
-    );
+            <span style={{
+                color: 'var(--muted)',
+                fontFamily: 'var(--font-body)',
+                fontSize: 13
+            }}>
+                Sélectionnez une section ou créez-en une nouvelle.
+            </span>
+        </form>
+        );
+    }
 
     return (
-        <div style={{
-            flex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-        }}>
+        <form
+            id="onboarding-step-form"
+            onSubmit={e => {e.preventDefault(); console.log('form submitted'); onNext(); }}
+            style={{
+                display: 'flex',
+                flexDirection: 'column',
+                flex: 1,
+                overflow: 'hidden'
+            }}>
+
             {/* Zone scrollable */}
             <div style={{
                 flex: 1,
@@ -474,7 +486,7 @@ function SectionPanel({
                         flexWrap: 'wrap',
                         gap: 8
                         }}>
-                            {ROOM_TYPES[type => {
+                            {ROOM_TYPES.map(type => {
                                 const isSelected = section.roomType === type.value;
                                 return (
                                     <div
@@ -496,7 +508,7 @@ function SectionPanel({
                                         {type.label}
                                     </div>
                                 );
-                            }]}
+                            })}
                         </div>
                 </div>
 
@@ -575,21 +587,7 @@ function SectionPanel({
                     </button>
                 </div>
             </div>
-
-            {/* Footer */}
-            <div style={{
-                background: 'var(--surface)',
-                borderTop: '1px solid var(--n100)',
-                padding: '16px 36px',
-                display: 'flex',
-                justifyContent: 'flex-end',
-                flexShrink: 0,
-            }}>
-                <button onClick={onNext} disabled={saving}>
-                    {saving ? 'Sauvegarde...' : 'Étape suivante →'}
-                </button>
-            </div>
-        </div>
+        </form>
     );
 }
 

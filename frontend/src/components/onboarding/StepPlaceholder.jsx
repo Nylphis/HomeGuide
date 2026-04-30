@@ -7,7 +7,7 @@ function StepPlaceholder({ stepNumber, title, description, onSave, saving }) {
     };
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form id='onboarding-step-form' onSubmit={handleSubmit}>
             <div style={{marginBottom: 24}}>
                 <h1 style={{
                     fontFamily: 'var(--font-display)',
@@ -36,15 +36,8 @@ function StepPlaceholder({ stepNumber, title, description, onSave, saving }) {
                 color: 'var(--muted)',
                 fontFamily: 'var(--font-body)',
                 fontSize: 13,
-                marginBottom: 24,
             }}>
                 Étape {stepNumber} — maquette à venir
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                <Button type="submit" disabled={saving}>
-                    {saving ? 'Sauvegarde...' : 'Étape suivante →'}
-                </Button>
             </div>
         </form>
     );
