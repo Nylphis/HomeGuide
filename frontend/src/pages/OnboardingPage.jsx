@@ -158,6 +158,7 @@ function OnboardingPage() {
                 localStorage.removeItem('token');
                 navigate('/login');
             }}
+            fullWidth = {currentStep === 4}
         >
             {renderStep()}
         </OnboardingLayout>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-function Input({ label, placeholder, value, onChange, note, multiline, type = 'text', required }) {
+function Input({ label, placeholder, value, onChange, note, multiline, type = 'text', required, onBlur}) {
     const [focused, setFocused] = useState(false);
 
     const inputStyle = {
@@ -43,7 +43,7 @@ function Input({ label, placeholder, value, onChange, note, multiline, type = 't
                     placeholder={placeholder}
                     style={inputStyle}
                     onFocus={() => setFocused(true)}
-                    onBlur={() => setFocused(false)}
+                    onBlur={onBlur}
                     required={required}
                 />
             ) : (
@@ -54,7 +54,7 @@ function Input({ label, placeholder, value, onChange, note, multiline, type = 't
                     placeholder={placeholder}
                     style={inputStyle}
                     onFocus={() => setFocused(true)}
-                    onBlur={() => setFocused(false)}
+                    onBlur={onBlur}
                     required={required}
                 />
             )}

@@ -3,7 +3,7 @@ import Button from '../ui/Button.jsx';
 function StepPlaceholder({ stepNumber, title, description, onSave, saving }) {
     const handleSubmit = (e) => {
         e.preventDefault();
-        onSave({});
+        onSave({ name: 'Propriété test'});
     };
 
     return (

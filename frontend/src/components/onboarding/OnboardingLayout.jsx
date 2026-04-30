@@ -59,6 +59,7 @@ function OnboardingLayout({
     onLogout,
     children,
     saving,
+    fullWidth,
 }) {
     return (
         <div style={{
@@ -130,13 +131,14 @@ function OnboardingLayout({
 
             {/* Contenu de l'étape */}
             <div style={{
-                background: 'var(--surface)',
-                borderTop: '1px solid var(--n100)',
-                padding: '16px 28px',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                flexShrink: 0,
+                flex: 1,
+                overflow: 'hidden',
+                ...(fullWidth ? {} : {
+                    padding: '32px 28px',
+                    maxWidth: 720,
+                    width: '100%',
+                    margin: '0 auto',
+                })
             }}>
                 {children}
             </div>
