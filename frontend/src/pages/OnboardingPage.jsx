@@ -16,7 +16,7 @@ const STEPS = [
     { id: 3, label: 'Environnement', icon: '🌊'},
     { id: 4, label: 'Sections', icon: '🛋'},
     { id: 5, label: 'Services', icon: '⚙️'},
-    { id: 6, label: 'Accèse', icon: '🔑'},
+    { id: 6, label: 'Accès', icon: '🔑'},
     { id: 7, label: 'Activités', icon: '🍽'},
 ];
 
