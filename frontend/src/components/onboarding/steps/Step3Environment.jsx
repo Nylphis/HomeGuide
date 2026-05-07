@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import api from '../../../api/axios.js';
 
 const ENVIRONMENTS = [
-    {value: 'CAMPAIGN', label: 'Campaign',          icon: '🏡'},
+    {value: 'CAMPAIGN', label: 'Countryside',          icon: '🏡'},
     {value: 'MOUNTAIN', label: 'Mountain',          icon: '⛰️'},
     {value: 'SEASIDE',  label: 'Seaside',           icon: '🌊'},
     {value: 'LAKE',     label: 'Lake',              icon: '🚤'},
