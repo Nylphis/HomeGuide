@@ -3,7 +3,7 @@ import api from '../../../api/axios.js';
 import Input from '../../ui/Input.jsx';
 
 const PROPERTY_TYPES = [
-    {value: 'HOUSE',        label: 'House', icon: '🏡'},
+    {value: 'HOUSE',        label: 'House',     icon: '🏡'},
     {value: 'APARTMENT',    label: 'Apartment', icon: '🏢'},
 ];
 

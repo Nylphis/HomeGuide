@@ -11,13 +11,13 @@ import Step6Access from "../components/onboarding/steps/Step6Access.jsx";
 import Step7Activities from "../components/onboarding/steps/Step7Activities.jsx";
 
 const STEPS = [
-    { id: 1, label: 'Propriété', icon: '🏠'},
-    { id: 2, label: 'Localisation', icon: '📍'},
-    { id: 3, label: 'Environnement', icon: '🌊'},
-    { id: 4, label: 'Sections', icon: '🛋'},
-    { id: 5, label: 'Services', icon: '⚙️'},
-    { id: 6, label: 'Accès', icon: '🔑'},
-    { id: 7, label: 'Activités', icon: '🍽'},
+    { id: 1, label: 'Property', icon: '🏠'},
+    { id: 2, label: 'Location', icon: '📍'},
+    { id: 3, label: 'Environment', icon: '🌊'},
+    { id: 4, label: 'Rooms', icon: '🛋'},
+    { id: 5, label: 'Conveniences', icon: '⚙️'},
+    { id: 6, label: 'Access', icon: '🔑'},
+    { id: 7, label: 'Activities', icon: '🍽'},
 ];
 
 function OnboardingPage() {
