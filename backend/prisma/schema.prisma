@@ -133,13 +133,12 @@ model Convenience {
 
   available  Boolean  @default(true)
   note       String?  // détails optionnels
+  customLabel String?
 
   createdAt  DateTime @default(now())
 
   propertyId Int
   property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
-
-  @@unique([propertyId, type])
 }
 
 // ─────────────────────────────────────────────

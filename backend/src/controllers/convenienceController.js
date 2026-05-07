@@ -29,7 +29,7 @@ const validConvenienceTypes = [
 
 const upsertConvenience = async (req, res) => {
     try {
-        const {type, available, note} = req.body;
+        const {type, available, note, customLabel} = req.body;
 
         // Validation du type
         if (!type || !validConvenienceTypes.includes(type)) {
@@ -44,24 +44,53 @@ const upsertConvenience = async (req, res) => {
             return res.status(404).json({error: 'Propriété introuvable'});
         }
 
-        const convenience = await prisma.convenience.upsert({
-            where: {
-                propertyId_type: { // nom auto-généré par prisma pour l'index @@unique
+        let convenience;
+
+        if (type == 'OTHER') {
+            // On crée une nouvelle convenience other
+            convenience = await prisma.convenience.create({
+                data: {
+                    type,
+                    available: available ?? true,
+                    note: note || null,
+                    customLabel: customLabel || null,
+                    propertyId: property.id
+                }
+            });
+        }
+
+        else {
+            const existing = await prisma.convenience.findFirst({
+                where: {
                     propertyId: property.id,
                     type
                 }
-            },
-            update: {
-                available:  available   ?? true,
-                note :      note        ?? null
-            },
-            create: {
-                type,
-                available:  available   ?? true,
-                note:       note        || null,
-                propertyId: property.id
+            });
+
+            if (existing) {
+                convenience = await prisma.convenience.update({
+                    where: {
+                        id: existing.id
+                    },
+                    data: {
+                        available: available ?? true,
+                        note: note ?? null
+                    }
+                });
             }
-        });
+
+            else {
+                convenience = await prisma.convenience.create({
+                    data: {
+                        type,
+                        available: available ?? true,
+                        note: note || null,
+                        customLabel: null,
+                        propertyId: property.id
+                    }
+                })
+            }
+        }
 
         res.json({convenience});
     }
