@@ -108,9 +108,12 @@ model Content {
 
   // Bilingue sur un seul enregistrement plutôt qu'un content par langue
   titleEn    String
-  titleFr    String
+  titleFr    String?
   descEn     String?
   descFr     String?
+  address    String?
+  phone      String?
+  note       String?
 
   isPriority Boolean  @default(false)
   order      Int      @default(0)

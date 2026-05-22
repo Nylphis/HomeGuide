@@ -67,6 +67,9 @@ const createContent = async (req, res) => {
                 titleFr:    titleFr     || null,
                 descEn:     descEn      || null,
                 descFr:     descFr      || null,
+                address:    address     || null,
+                phone:      phone       || null,
+                note:       note        || null,
                 isPriority: isPriority  ?? false,
                 order:      order       ?? 0,
                 sectionId: parseInt(sectionId)
@@ -125,6 +128,9 @@ const updateContent = async (req, res) => {
                 titleFr:    titleFr     ?? existing.titleFr,
                 descEn:     descEn      ?? existing.descEn,
                 descFr:     descFr      ?? existing.descFr,
+                address:    address     ?? existing.address,
+                phone:      phone       ?? existing.phone,
+                note:       note        ?? existing.note,
                 isPriority: isPriority  ?? existing.isPriority,
                 order:      order       ?? existing.order
             }
