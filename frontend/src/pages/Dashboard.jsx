@@ -22,7 +22,27 @@ function Dashboard() {
         try {
             const propertyRes = await api.get('/property');
             setProperty(propertyRes.data.property);
-            setSections(propertyRes.data.property.sections || []);
+
+            let fetchedSections = propertyRes.data.property.sections || [];
+
+            // Réassigne des ranks si des doublons existent
+            const hasRankConflict = fetchedSections.some((s, i) => 
+                fetchedSections.findIndex(s2 => s2.rank === s.rank) !== 1
+            );
+
+            if (hasRankConflict) {
+                const sorted = [...fetchedSections].sort((a, b) => a.rank - b.rank);
+                const fixed = sorted.map((s, i) => ({...s, rank: i + 1}));
+
+                // Sauvegarde des nouveaux rangs dans la BDD
+                await Promise.all(
+                    fixed.map(s => api.put(`/sections/${s.id}`, {rank: s.rank}))
+                );
+
+                fetchedSections = fixed;
+            }
+
+            setSections(fetchedSections);
         }
 
         catch (error) {

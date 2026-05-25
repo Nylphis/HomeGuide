@@ -24,7 +24,7 @@ function SectionRow({ section, isFirst, isLast, onMoveUp, onMoveDown }) {
     const categoryMeta = CATEGORY_LABELS[section.category] || CATEGORY_LABELS.ROOM;
     const icon = section.roomType ? (ROOM_TYPE_ICONS[section.roomType] || categoryMeta.icon) : categoryMeta.icon;
 
-    const isDone = section.contents.lenght > 0;
+    const isDone = section.contents.length > 0;
 
     return (
         <div
@@ -114,7 +114,7 @@ function SectionRow({ section, isFirst, isLast, onMoveUp, onMoveDown }) {
                     fontSize: 11,
                     color: 'var(--muted)',
                 }}>
-                    {section.contents?.lenght || 0} point{(section.contents?.lenght || 0) !== 1 ? 's' : ''}
+                    {section.contents?.length || 0} point{(section.contents?.length || 0) !== 1 ? 's' : ''}
                 </span>
             </div>
 
@@ -192,9 +192,9 @@ function SectionRow({ section, isFirst, isLast, onMoveUp, onMoveDown }) {
 function RoomList({ sections, onSectionsChange }) {
     const sorted = [...sections].sort((a, b) => a.rank - b.rank);
 
-    const updateRanks = async (updateSections) => {
+    const updateRanks = async (updatedSections) => {
         // Mise à jour imédiate de l'UI
-        onSectionsChange(updateSections);
+        onSectionsChange(updatedSections);
 
         // On applique chaque changement de rank en base
         try {
@@ -226,7 +226,7 @@ function RoomList({ sections, onSectionsChange }) {
         updateRanks(next);
     };
 
-    if (sections.lenght === 0) {
+    if (sections.length === 0) {
         return (
             <div style={{
                 textAlign: 'center',

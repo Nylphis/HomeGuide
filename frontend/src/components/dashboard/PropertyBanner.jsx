@@ -1,8 +1,8 @@
 import Button from "../ui/Button.jsx";
 
 function PropertyBanner({ property, sections, onEdit}) {
-    const totalSections = sections?.lenght || 0;
-    const doneSections = sections?.filter(s => s.contents?.lenght > 0).lenght || 0;
+    const totalSections = sections?.length || 0;
+    const doneSections = sections?.filter(s => s.contents?.length > 0).length || 0;
     const progress = totalSections > 0 ? Math.round((doneSections / totalSections) * 100) : 0;
 
     return (

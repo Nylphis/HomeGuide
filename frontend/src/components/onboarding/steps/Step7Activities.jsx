@@ -380,21 +380,7 @@ function Step7Activities({data, onSave, saving}) {
     useEffect(() => {
         if (!selected) return;
         if (!selected.contents || selected.contents.length === 0) {
-            const createContent = async () => {
-                try {
-                    const res = await api.post(`/sections/${selected.id}/content`, {
-                        titleEn: '',
-                        titleFr: '',
-                        order: 0,
-                    });
-                    setSections(prev => prev.map(s => s.id === selected.id ? {...s, contents: [res.data.content]} : s));
-                }
-                
-                catch (error) {
-                    console.error('Erreur création content activité', error);
-                }
-            };
-            createContent();
+            handleCreateContent();
         }
     }, [selectedId]);
 
@@ -452,7 +438,7 @@ function Step7Activities({data, onSave, saving}) {
 
         try {
             const res = await api.post(`/sections/${selected.id}/content`, {
-                titleEn: ' ',
+                titleEn: 'activity',
                 order: 0,
             });
             setSections(prev => prev.map(s => s.id === selected.id ? {...s, contents: [res.data.content]} : s));
