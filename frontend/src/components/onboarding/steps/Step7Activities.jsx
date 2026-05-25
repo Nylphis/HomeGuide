@@ -178,7 +178,7 @@ function ActivityPanel({section, onUpdateSection, onUpdateContent}) {
     // Sync quand la section sélectionnée change
     useEffect(() => {
         if (section) {
-            setTitleEn(section.titleEn || '');
+            setTitleEn(section.titleEn || ' ');
             setRoomType(section.roomType || 'OTHER');
         }
         if (content) {
@@ -370,7 +370,7 @@ function Step7Activities({data, onSave, saving}) {
             }
 
             finally {
-                setLoading(true);
+                setLoading(false);
             }
         };
 
@@ -379,8 +379,22 @@ function Step7Activities({data, onSave, saving}) {
 
     useEffect(() => {
         if (!selected) return;
-        if (!selected.contents || selected.contents.lenght === 0) {
-            handleCreateContent();
+        if (!selected.contents || selected.contents.length === 0) {
+            const createContent = async () => {
+                try {
+                    const res = await api.post(`/sections/${selected.id}/content`, {
+                        titleEn: '',
+                        titleFr: '',
+                        order: 0,
+                    });
+                    setSections(prev => prev.map(s => s.id === selected.id ? {...s, contents: [res.data.content]} : s));
+                }
+                
+                catch (error) {
+                    console.error('Erreur création content activité', error);
+                }
+            };
+            createContent();
         }
     }, [selectedId]);
 
@@ -410,7 +424,7 @@ function Step7Activities({data, onSave, saving}) {
             await api.delete(`/sections/${id}`);
             const remaining = sections.filter(s => s.id !== id);
             setSections(remaining);
-            setSelectedId(remaining.lenght > 0 ? remaining[0].id : null)
+            setSelectedId(remaining.length > 0 ? remaining[0].id : null)
         }   
 
         catch (error) {
@@ -438,7 +452,7 @@ function Step7Activities({data, onSave, saving}) {
 
         try {
             const res = await api.post(`/sections/${selected.id}/content`, {
-                titleEn: '',
+                titleEn: ' ',
                 order: 0,
             });
             setSections(prev => prev.map(s => s.id === selected.id ? {...s, contents: [res.data.content]} : s));

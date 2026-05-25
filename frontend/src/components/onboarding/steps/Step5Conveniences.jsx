@@ -129,7 +129,7 @@ function Step5Convenience({data, onSave, saving}) {
         
         try {
             for (const form of customForms) {
-                if (form.customLabel.triml()) {
+                if (form.customLabel.trim()) {
                     await api.post('/conveniences', {
                         type: 'OTHER',
                         available: true,

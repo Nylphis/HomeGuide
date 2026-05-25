@@ -72,6 +72,7 @@ function PointCard({ point, index, sectionId, onUpdate, onDelete }) {
                     {index + 1}
                 </div>
                 <button
+                    type="button"
                     onClick={() => {
                         if (window.confirm(`Supprimer ce point ?`)) {
                             onDelete(point.id);
@@ -310,6 +311,7 @@ function SectionSidebar({ sections, selectedId, onSelect, onAdd, onDelete }) {
                         </span>
                         {/* Bouton supprimer, visible quand on passe dessus */}
                         <button
+                            type="button"
                             onClick={e => {
                                 e.stopPropagation();
                                 if (window.confirm(`Supprimer "${section.titleEn}" ?`)) {
@@ -333,6 +335,7 @@ function SectionSidebar({ sections, selectedId, onSelect, onAdd, onDelete }) {
             })}
 
             <button
+                type="button"
                 onClick={onAdd}
                 style={{
                     width: '100%',
@@ -567,6 +570,7 @@ function SectionPanel({
                     </div>
 
                     <button
+                        type="button"
                         onClick={onAddPoint}
                         style={{
                             width: '100%',

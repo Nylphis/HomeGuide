@@ -40,6 +40,9 @@ const createContent = async (req, res) => {
             titleFr,
             descEn,
             descFr,
+            address,
+            phone,
+            note,
             isPriority,
             order
         } = req.body;
@@ -93,6 +96,9 @@ const updateContent = async (req, res) => {
             titleFr,
             descEn,
             descFr,
+            address,
+            phone,
+            note,
             isPriority,
             order
         } = req.body;
