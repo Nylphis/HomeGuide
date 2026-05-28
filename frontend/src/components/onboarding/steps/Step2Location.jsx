@@ -101,7 +101,9 @@ function Step2Location({ data, onSave, saving }) {
 
     // Sélection d'une suggestion
     const handleSelectSuggestion = async (suggestion) => {
-        const newAddress    = suggestion.display_name;
+        const houseNumber = suggestion.address?.house_number || '';
+        const road = suggestion.address?.road || '';
+        const newAddress = [houseNumber, road].filter(Boolean).join(' ');
         const newCity       = suggestion.address?.city
                             || suggestion.address?.town
                             || suggestion.address?.village
@@ -110,7 +112,7 @@ function Step2Location({ data, onSave, saving }) {
         const newLat        = parseFloat(suggestion.lat);
         const newLng        = parseFloat(suggestion.lon);
 
-        setQuery(newAddress);
+        setQuery(suggestion.display_name);
         setAddress(newAddress);
         setCity(newCity);
         setCountry(newCountry);
