@@ -53,6 +53,7 @@ function Step5Convenience({data, onSave, saving}) {
     // Conveniences custom (OTHER)
     const [customForms, setCustomForms] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [wifiPassword, setWifiPassword] = useState(data?.wifiPassword || '');
 
     useEffect(() => {
         const fetchConvenience = async () => {
@@ -120,6 +121,16 @@ function Step5Convenience({data, onSave, saving}) {
 
         catch (error) {
             console.error('Erreur suppression convenience OTHER', error);
+        }
+    };
+
+    // Autosave du mot de passe WiFi
+    const handleWifiPasswordBlur = async () => {
+        try {
+            await api.put('/property', {wifiPassword});
+        }
+        catch (error) {
+            console.error('Erreur autosave wifiPassword', error);
         }
     };
 
@@ -226,6 +237,19 @@ function Step5Convenience({data, onSave, saving}) {
                                 onToggle={handleToggle}
                             />
                         ))}
+                    </div>
+                )}
+
+                {/* Champ mot de passe WiFi si WIFI est sélectionné */}
+                {isSelected('WIFI') && (
+                    <div>
+                        <Input
+                            label="WiFi password"
+                            placeholder="e.g. MyPassword123"
+                            value={wifiPassword}
+                            onChange={setWifiPassword}
+                            onBlur={handleWifiPasswordBlur}
+                        />
                     </div>
                 )}
 

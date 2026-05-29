@@ -350,6 +350,68 @@ function PlanetPanel ({planet, onClose}) {
     );
 }
 
+// génère un nombre aléatoire reproductible à partir d'une seed
+function seededRandom(seed, index) {
+    const str = `${seed}-${index}`;
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash |= 0;
+    }
+    return Math.abs(hash % 1000) / 1000;
+}
+
+// calcule les positions des planètes en évitant les chevauchements
+function computePlanetPositions(planets, slug) {
+    const total = planets.length;
+
+    // évite le logo en haut et la barre WiFi en bas
+    const ZONE = {xMin: 25, xMax: 75, yMin: 18, yMax: 80};
+
+    // Calcule le nombre de colonnes et lignes pour une grille équilibrée
+    const cols = Math.ceil(Math.sqrt(total));
+    const rows = Math.ceil(total / cols);
+
+    const zoneW = (ZONE.xMax - ZONE.xMin) / cols;
+    const zoneH = (ZONE.yMax - ZONE.yMin) / rows;
+
+    // Trie les zones du centre vers l'extérieur
+    const centerX = (cols - 1) / 2;
+    const centerY = (rows - 1) / 2;
+    const zoneIndices = Array.from({ length: cols * rows }, (_, i) => i)
+        .sort((a, b) => {
+            const aCol = a % cols, aRow = Math.floor(a / cols);
+            const bCol = b % cols, bRow = Math.floor(b / cols);
+            const aDist = Math.pow(aCol - centerX, 2) + Math.pow(aRow - centerY, 2);
+            const bDist = Math.pow(bCol - centerX, 2) + Math.pow(bRow - centerY, 2);
+            return aDist - bDist;
+        });
+
+    return planets.map((planet, i) => {
+        // Taille selon le rank
+        const maxSize = 160;
+        const minSize = 80;
+        const size = Math.round(maxSize - ((planet.rank - 1) / Math.max(total - 1, 1)) * (maxSize - minSize));
+
+        // Zone assignée à cette planète
+        const zoneIdx = zoneIndices[i];
+        const col = zoneIdx % cols;
+        const row = Math.floor(zoneIdx / cols);
+
+        // Centre de la zone + légère variation aléatoire
+        const zoneCenterX = ZONE.xMin + col * zoneW + zoneW / 2;
+        const zoneCenterY = ZONE.yMin + row * zoneH + zoneH / 2;
+        const offsetX = (seededRandom(slug, i * 7) - 0.5) * zoneW * 0.5;
+        const offsetY = (seededRandom(slug, i * 13) - 0.5) * zoneH * 0.5;
+
+        return {
+            x: zoneCenterX + offsetX,
+            y: zoneCenterY + offsetY,
+            size,
+        };
+    });
+}
+
 function ConstellationScreen({guide, planets, onNavigate}) {
     const [selectedPlanet, setSelectedPlanet] = useState(null);
     const [visitedIds, setVisitedIds] = useState(new Set());
@@ -357,7 +419,7 @@ function ConstellationScreen({guide, planets, onNavigate}) {
     // Nombre de planetes priority
     const priorityPlanets = planets.filter(p => p.isPriority);
     const visitedPriorityCount = priorityPlanets.filter(p => visitedIds.has(p.id)).length;
-    const wifiUnlocked = visitedPriorityCount >= priorityPlanets.length && priorityPlanets.length > 0;
+    const wifiUnlocked = priorityPlanets.length === 0 || visitedPriorityCount >= priorityPlanets.length;
 
     // Ouvre le panel et amrque la planète comme visitée
     const handlePlanetClick = (planet) => {
@@ -470,7 +532,7 @@ function ConstellationScreen({guide, planets, onNavigate}) {
             {planets.map(planet => {
                 const isVisited = visitedIds.has(planet.id);
                 const isPriority = planet.isPriority;
-                const size = isPriority ? 150 : 120;
+                const size = planet.size;
                 const emoji = planet.type === 'ROOM' ? (planet.data.roomType === 'KITCHEN' ? '🍳'
                     : planet.data.roomType === 'BEDROOM' ? '🛏️'
                     : planet.data.roomType === 'BATHROOM' ? '🚿'
@@ -513,7 +575,7 @@ function ConstellationScreen({guide, planets, onNavigate}) {
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            fontSize: isPriority ? 64 : 40,
+                            fontSize: Math.round(planet.size * 0.42),
                             transition: 'all 0.3s',
                         }}>
                             {emoji}
@@ -836,23 +898,48 @@ function GuestPage() {
     const availableConveniences = guide.conveniences.filter(c => c.available);
 
     const planets = [
-        ...rooms.map(r => ({type: 'ROOM', id: `room-${r.id}`, data: r, isPriority: r.isPriority, label: r.titleEn})),
-        ...activities.map(a => ({type: 'ACTIVITY', id: `activity-${a.id}`, data: a, isPriority: a.isPriority, label: a.titleEn})),
-        ...(accessSections.length > 0 ? [{type: 'ACCESS', id: 'access', data: accessSections, isPriority: false, label: 'Access'}] : []),
-        ...(availableConveniences.length > 0 ? [{type: 'CONVENIENCE', id: 'convenience', data: availableConveniences, isPriority: false, label: 'Conveniences'}] : []),
+        ...rooms.map((r, i) => ({
+            type: 'ROOM',
+            id: `room-${r.id}`,
+            data: r,
+            isPriority: r.contents?.some(c => !!c.isPriority) || r.children?.some(child => child.contents?.some(c => !!c.isPriority)),
+            label: r.titleEn,
+            rank: r.rank || i + 1
+        })),
+        ...activities.map((a, i) => ({
+            type: 'ACTIVITY',
+            id: `activity-${a.id}`,
+            data: a,
+            isPriority: !!a.isPriority,
+            label: a.titleEn,
+            rank: rooms.length + i + 1
+        })),
+        ...(accessSections.length > 0 ? [{
+            type: 'ACCESS',
+            id: 'access',
+            data: accessSections,
+            isPriority: false,
+            label: 'Access',
+            rank: rooms.length + activities.length + 1
+        }] : []),
+        ...(availableConveniences.length > 0 ? [{
+            type: 'CONVENIENCE',
+            id: 'convenience',
+            data: availableConveniences,
+            isPriority: false,
+            label: 'Conveniences',
+            rank: rooms.length + activities.length + 2
+        }] : []),
     ];
 
     // Calcul les positions en cercle pour chaque planète
-    const CIRCLE_RADIUS_PERCENT = 25; //rayon du cercle en % de la scène
-    const angleStep = (2 * Math.PI) / planets.length;
-    const planetsWithPositions = planets.map((planet, i) => {
-        const angle = i * angleStep - Math.PI / 2;
-        return {
-            ...planet,
-            x: 50 + CIRCLE_RADIUS_PERCENT * Math.cos(angle), // % horizontal
-            y: 55 + CIRCLE_RADIUS_PERCENT * Math.sin(angle), // % vertical
-        };
-    });
+    const positions = computePlanetPositions(planets, guide.slug);
+    const planetsWithPositions = planets.map((planet, i) => ({
+        ...planet,
+        x: positions[i].x,
+        y: positions[i].y,
+        size: positions[i].size,
+    }));
 
     return (
         <div style={{
