@@ -34,6 +34,7 @@ model Property {
   // Étape 2 — Location
   address      String?
   city         String?
+  postalCode   String?
   country      String?
   latitude     Float?
   longitude    Float?

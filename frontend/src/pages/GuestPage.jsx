@@ -735,7 +735,7 @@ function WelcomeScreen({guide, onExplore}) {
                             fontWeight: 300,
                             color: 'rgba(255,255,255,0.7)',
                         }}>
-                            📍 {[guide.address, guide.postalCode, guide.city, guide.country?.toUpperCase()].filter(Boolean).join(', ')}
+                            📍 {[guide.address, guide.postalCode, guide.city, guide.country].filter(Boolean).join(', ')}
                         </div>
                     )}
 

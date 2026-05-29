@@ -53,6 +53,7 @@ function Step2Location({ data, onSave, saving }) {
     const [address, setAddress] = useState('');
     const [city, setCity] = useState('');
     const [country, setCountry] = useState('');
+    const [postalCode, setPostalCode] = useState('');
     const [latitude, setLatitude] = useState(null);
     const [longitude, setLongitude] = useState(null);
 
@@ -60,23 +61,35 @@ function Step2Location({ data, onSave, saving }) {
     const [query, setQuery] = useState('');
     const [suggestions, setSuggestions] = useState([]);
     const [showSuggestions, setShowSuggestions] = useState(false);
+    const [isFocused, setIsFocused] = useState(false);
 
     const debounceRef = useRef(null);
+    const isPrefilledRef = useRef(false);
 
     // Préremplissage si la propriété existe déjà
     useEffect(() => {
         if (data) {
+            isPrefilledRef.current = true;
             setAddress(data.address || '');
             setCity(data.city || '');
             setCountry(data.country || '');
+            setPostalCode(data.postalCode || '');
             setLatitude(data.latitude || null);
             setLongitude(data.longitude || null);
-            setQuery(data.address || '');
+            setQuery([data.address, data.postalCode, data.city, data.country].filter(Boolean).join(', '));
+            setSuggestions([]);
+            setShowSuggestions(false);
         }
     }, [data?.id]);
 
     // Appel Nominatim avec debounce (délais entre chaque appel)
     useEffect(() => {
+
+        if (isPrefilledRef.current) {
+            isPrefilledRef.current = false;
+            return;
+        }
+
         if (query.length < 3) {
             setSuggestions([]);
             return;
@@ -88,7 +101,7 @@ function Step2Location({ data, onSave, saving }) {
                 const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&q=${encodeURIComponent(query)}`);
                 const data = await res.json();
                 setSuggestions(data);
-                setShowSuggestions(true);
+                if (isFocused) setShowSuggestions(true);
             }
 
             catch (error) {
@@ -112,8 +125,12 @@ function Step2Location({ data, onSave, saving }) {
         const newLat        = parseFloat(suggestion.lat);
         const newLng        = parseFloat(suggestion.lon);
 
-        setQuery(suggestion.display_name);
+        const postalCode = suggestion.address?.postcode || '';
+        const displayQuery = [newAddress, postalCode, newCity, newCountry].filter(Boolean).join(', ');
+        setQuery(displayQuery);
+
         setAddress(newAddress);
+        setPostalCode(postalCode);
         setCity(newCity);
         setCountry(newCountry);
         setLatitude(newLat);
@@ -126,6 +143,7 @@ function Step2Location({ data, onSave, saving }) {
             try {
                 await api.put('/property', {
                     address: newAddress,
+                    postalCode,
                     city: newCity,
                     country: newCountry,
                     latitude: newLat,
@@ -142,7 +160,7 @@ function Step2Location({ data, onSave, saving }) {
     // Submit
     const handleSubmit = (e) => {
         e.preventDefault();
-        onSave({address, city, country, latitude, longitude});
+        onSave({address, postalCode, city, country, latitude, longitude});
     };
 
     return (
@@ -221,8 +239,8 @@ function Step2Location({ data, onSave, saving }) {
                             type="text"
                             value={query}
                             onChange={e => setQuery(e.target.value)}
-                            onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
-                            onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
+                            onClick={() => {setIsFocused(true); setShowSuggestions(suggestions.length > 0);}}
+                            onBlur={() => {setTimeout(() => {setIsFocused(false); setShowSuggestions(false);}, 150);}}
                             placeholder="Type your address here"
                             style={{
                                 flex: 1,
