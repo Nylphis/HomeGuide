@@ -1,4 +1,4 @@
-import {useAsyncError, useParams} from 'react-router-dom';
+import {useParams} from 'react-router-dom';
 import {useEffect, useState} from 'react';
 import api from '../api/axios.js';
 
@@ -12,6 +12,343 @@ const ENVIRONMENTS = [
     {value: 'ISOLATED', label: 'Isolated location', icon: '🏝️'},
     {value: 'ISLAND',   label: 'Island',            icon: '🏝️'},
 ];
+
+const CONVENIENCE_TYPES = [
+    {value: 'PARKING',          label: 'Private parking',   icon: '🅿️'},
+    {value: 'ELEVATOR',         label: 'Private elevator',  icon: '🛗'},
+    {value: 'CLEANING',         label: 'House maid',        icon: '🧹'},
+    {value: 'POOL',             label: 'Pool',              icon: '🏊'},
+    {value: 'BIKE',             label: 'Bike',              icon: '🚲'},
+    {value: 'WIFI',             label: 'WiFi',              icon: '📶'},
+    {value: 'BBQ',              label: 'BBQ',               icon: '🔥'},
+    {value: 'WASHING_MACHINE',  label: 'Washing machine',   icon: '🫧'},
+    {value: 'DRYER',            label: 'Dryer',             icon: '♨️'},
+    {value: 'DISHWASHER',       label: 'Dishwasher',        icon: '🍽️'},
+];
+
+function PlanetPanel ({planet, onClose}) {
+    // rendu des contents d'une section
+    const renderContents = (contents) => (
+        contents.map((c, i) => (
+            <div
+                key={c.id}
+                style={{
+                    background: 'rgba(107,94,84,0.26)',
+                    borderRadius: 7,
+                    padding: '10px 12px 12px',
+                    position: 'relative',
+                    border: c.isPriority ? '1px solid var(--accent)' : 'none',
+                }}
+            >
+                {/* Numéro */}
+                <div style={{
+                    position: 'absolute',
+                    top: -8,
+                    left: 10,
+                    width: 20,
+                    height: 20,
+                    borderRadius: '50%',
+                    background: c.isPriority ? 'rgba(196,121,74,0.68)' : 'rgba(107,94,84,0.19)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                }}>
+                    <span style={{
+                        fontFamily: 'var(--font-display)',
+                        fontSize: 12,
+                        color: 'white',
+                        fontWeight: 700,
+                    }}>
+                        {i + 1}
+                    </span>
+                </div>
+
+                {/* Titre */}
+                <div style={{
+                    fontFamily: 'var(--font-display)',
+                    fontSize: 15,
+                    fontWeight: 700,
+                    color: 'white',
+                    marginTop: 14,
+                    marginBottom: 6,
+                }}>
+                    {c.titleEn}
+                </div>
+
+                {/* Description */}
+                {c.descEn && (
+                    <div style={{
+                        color: 'white',
+                        fontSize: 10,
+                        fontFamily: 'var(--font-body)',
+                        fontWeight: 400,
+                        lineHeight: 1.5,
+                    }}>
+                        {c.descEn}
+                    </div>
+                )}
+
+                {/* Adresse */}
+                {c.address && (
+                    <div style={{
+                        color: 'rgba(255,255,255,0.7)',
+                        fontSize: 10,
+                        fontFamily: 'var(--font-body)',
+                        marginTop: 4,
+                    }}>
+                        📍 {c.address}
+                    </div>
+                )}
+
+                {/* Téléphone */}
+                {c.phone && (
+                    <div style={{
+                        color: 'rgba(255,255,255,0.7)',
+                        fontSize: 10,
+                        fontFamily: 'var(--font-body)',
+                        marginTop: 4,
+                    }}>
+                        📞 {c.phone}
+                    </div>
+                )}
+            </div>
+        ))
+    );
+
+    // rendu du contenu selon le type de planète
+    const renderBody = () => {
+        // ROOM : contents directs + children avec leurs contents
+        if(planet.type === 'ROOM') {
+            return (
+                <>
+                    {/* Contents directs */}
+                    {planet.data.contents?.length > 0 && (
+                        <div style={{
+                            display: 'grid',
+                            gridTemplateColumns: '1fr 1fr',
+                            gap: 12,
+                            marginBottom: planet.data.children?.length > 0 ? 20 : 0,
+                        }}>
+                            {renderContents(planet.data.contents)}
+                        </div>
+                    )}
+
+                    {/* Children (sous-sections) */}
+                    {planet.data.children?.map(child => (
+                        <div key={child.id} style={{ marginBottom: 16 }}>
+                            <div style={{
+                                fontFamily: 'var(--font-display)',
+                                fontSize: 14,
+                                fontWeight: 700,
+                                color: 'var(--accent)',
+                                marginBottom: 10,
+                            }}>
+                                {child.titleEn}
+                            </div>
+                            <div style={{
+                                display: 'grid',
+                                gridTemplateColumns: '1fr 1fr',
+                                gap: 12,
+                            }}>
+                                {renderContents(child.contents)}
+                            </div>
+                        </div>
+                    ))}
+                </>
+            );
+        }
+
+        // ACTIVITY : contents directs
+        if(planet.type === 'ACTIVITY') {
+            return (
+                <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr',
+                    gap: 12,
+                }}>
+                    {renderContents(planet.data.contents)}
+                </div>
+            );
+        }
+
+        // ACCESS : une section par méthode d'accès (avec contents)
+        if (planet.type === 'ACCESS') {
+            return planet.data.map(section => (
+                <div key={section.id} style={{ marginBottom: 16 }}>
+                    <div style={{
+                        fontFamily: 'var(--font-display)',
+                        fontSize: 14,
+                        fontWeight: 700,
+                        color: 'var(--accent)',
+                        marginBottom: 10,
+                    }}>
+                        {section.titleEn}
+                    </div>
+                    <div style={{
+                        display: 'grid',
+                        gridTemplateColumns: '1fr 1fr',
+                        gap: 12,
+                    }}>
+                        {renderContents(section.contents)}
+                    </div>
+                </div>
+            ));
+        }
+
+        // CONVENIENCE : liste des conveniences disponibles
+        if (planet.type === 'CONVENIENCE') {
+            return (
+                <div style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: 10,
+                }}>
+                    {planet.data.map(c => (
+                        <div
+                            key={c.id}
+                            style={{
+                                background: 'rgba(107,94,84,0.26)',
+                                borderRadius: 7,
+                                padding: '10px 14px',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: 4,
+                            }}
+                        >
+                            <div style={{
+                                color: 'white',
+                                fontSize: 13,
+                                fontFamily: 'var(--font-body)',
+                                fontWeight: 700,
+                            }}>
+                                {(() => {
+                                    const found = CONVENIENCE_TYPES.find(t => t.value === c.type);
+                                    return c.customLabel || (found ? `${found.icon} ${found.label}` : c.type);
+                                })()}
+                            </div>
+                            {c.note && (
+                                <div style={{
+                                    color: 'rgba(255,255,255,0.6)',
+                                    fontSize: 11,
+                                    fontFamily: 'var(--font-body)',
+                                }}>
+                                    {c.note}
+                                </div>
+                            )}
+                        </div>
+                    ))}
+                </div>
+            );
+        }
+    };
+
+    return (
+        <div style={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: 655,
+            background: '#2A1810',
+            borderRadius: 27,
+            border: '1px solid var(--accent)',
+            padding: '24px 22px 28px',
+            zIndex: 10,
+            maxHeight: '75vh',
+            overflowY: 'auto',
+        }}>
+            {/* Header */}
+            <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
+                marginBottom: 20,
+            }}>
+                {/* Icône */}
+                <div style={{
+                    width: 43,
+                    height: 43,
+                    background: 'rgba(107,94,84,0.26)',
+                    borderRadius: 7,
+                    border: '1px solid var(--accent)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 22,
+                    flexShrink: 0,
+                }}>
+                    {planet.type === 'ROOM' ? (
+                        planet.data.roomType === 'KITCHEN' ? '🍳'
+                        : planet.data.roomType === 'BEDROOM' ? '🛏️'
+                        : planet.data.roomType === 'BATHROOM' ? '🚿'
+                        : planet.data.roomType === 'LIVING' ? '🛋️'
+                        : planet.data.roomType === 'GARDEN' ? '🌿'
+                        : planet.data.roomType === 'POOL' ? '🏊'
+                        : '🏠'
+                    ) : planet.type === 'ACTIVITY' ? '🗺️'
+                    : planet.type === 'ACCESS' ? '🔑'
+                    : '🛎️'}
+                </div>
+
+                {/* Titre + badge */}
+                <div style={{ flex: 1 }}>
+                    <div style={{
+                        color: 'white',
+                        fontSize: 16,
+                        fontFamily: 'var(--font-display)',
+                        fontWeight: 700,
+                    }}>
+                        {planet.label}
+                    </div>
+                    {planet.isPriority && (
+                        <div style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            background: '#D0C4B4',
+                            borderRadius: 999,
+                            padding: '2px 8px',
+                            marginTop: 3,
+                        }}>
+                            <span style={{
+                                color: 'var(--accent)',
+                                fontSize: 10,
+                                fontFamily: 'var(--font-body)',
+                                fontWeight: 700,
+                                letterSpacing: '0.05em',
+                            }}>
+                                PRIORITY ROOM
+                            </span>
+                        </div>
+                    )}
+                </div>
+
+                {/* Bouton fermer */}
+                <button
+                    onClick={onClose}
+                    style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: '50%',
+                        background: 'rgba(107,94,84,0.26)',
+                        border: 'none',
+                        cursor: 'pointer',
+                        color: 'white',
+                        fontSize: 18,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                    }}
+                >
+                    ×
+                </button>
+            </div>
+
+            {/* Corps du panel */}
+            {renderBody()}
+        </div>
+    );
+}
 
 function ConstellationScreen({guide, planets, onNavigate}) {
     const [selectedPlanet, setSelectedPlanet] = useState(null);
@@ -312,6 +649,13 @@ function ConstellationScreen({guide, planets, onNavigate}) {
                     {visitedPriorityCount}/{priorityPlanets.length}
                 </div>
             </div>
+            {/* Panel de détail */}
+            {selectedPlanet && (
+                <PlanetPanel
+                    planet={selectedPlanet}
+                    onClose={() => setSelectedPlanet(null)}
+                />
+            )}
         </div>
     );
 }
@@ -499,14 +843,14 @@ function GuestPage() {
     ];
 
     // Calcul les positions en cercle pour chaque planète
-    const CIRCLE_RADIUS_PERCENT = 30; //rayon du cercle en % de la scène
+    const CIRCLE_RADIUS_PERCENT = 25; //rayon du cercle en % de la scène
     const angleStep = (2 * Math.PI) / planets.length;
     const planetsWithPositions = planets.map((planet, i) => {
         const angle = i * angleStep - Math.PI / 2;
         return {
             ...planet,
             x: 50 + CIRCLE_RADIUS_PERCENT * Math.cos(angle), // % horizontal
-            y: 50 + CIRCLE_RADIUS_PERCENT * Math.sin(angle), // % vertical
+            y: 55 + CIRCLE_RADIUS_PERCENT * Math.sin(angle), // % vertical
         };
     });
 
@@ -531,7 +875,44 @@ function GuestPage() {
                 />
             )}
             {screen === 2 && (
-                <p>Placeholder — à venir</p>
+                <div style={{
+                    background: '#2A1810',
+                    minHeight: '100vh',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontFamily: 'var(--font-body)',
+                    gap: 16,
+                }}>
+                    <div style={{
+                        fontFamily: 'var(--font-display)',
+                        fontSize: 64,
+                        fontWeight: 500,
+                    }}>
+                        <span style={{ color: 'white' }}>Home</span>
+                        <span style={{ color: 'var(--accent)' }}>Guide</span>
+                    </div>
+                    <div style={{
+                        color: 'rgba(255,255,255,0.5)',
+                        fontSize: 16,
+                        fontWeight: 300,
+                    }}>
+                        À venir...
+                    </div>
+                    <div
+                        onClick={() => setScreen(1)}
+                        style={{
+                            color: 'rgba(255,255,255,0.4)',
+                            fontSize: 40,
+                            cursor: 'pointer',
+                            userSelect: 'none',
+                            marginTop: 16,
+                        }}
+                    >
+                        ←
+                    </div>
+                </div>
             )}
         </div>
     );
