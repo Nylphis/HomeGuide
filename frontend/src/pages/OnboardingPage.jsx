@@ -36,7 +36,7 @@ function OnboardingPage() {
             const res = await api.get('/property');
             setProperty(res.data.property);
             // Reprendre où le propriétaire en était
-            setCurrentStep(res.data.property.onboardingStep || 1)
+            setCurrentStep(1)
         }
         
         catch (error) {

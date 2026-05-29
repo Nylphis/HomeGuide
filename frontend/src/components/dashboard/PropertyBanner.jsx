@@ -1,9 +1,27 @@
+import {useState} from 'react';
+import {useNavigate} from 'react-router-dom';
 import Button from "../ui/Button.jsx";
 
 function PropertyBanner({ property, sections, onEdit}) {
     const totalSections = sections?.length || 0;
     const doneSections = sections?.filter(s => s.contents?.length > 0).length || 0;
     const progress = totalSections > 0 ? Math.round((doneSections / totalSections) * 100) : 0;
+    const navigate = useNavigate();
+    const [copied, setCopied] = useState(false);
+
+    // Copie l'url du guide dans le presse papier
+    const handleShare = () => {
+        const url = `${window.location.origin}/g/${property.slug}`;
+        navigator.clipboard.writeText(url).then(() => {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        });
+    };
+
+    // Redirige vers la vue invité
+    const handlePublish = () => {
+        navigate(`/g/${property.slug}`);
+    };
 
     return (
         <div style={{
@@ -107,14 +125,15 @@ function PropertyBanner({ property, sections, onEdit}) {
                     </span>
                 </div>
 
-                <div style={{ display: 'flex', gap:10 }}>
-                    <Button variant="secondary" size="sm">
-                        Partager le lien
+                <div style={{display: 'flex', gap: 10}}>
+                    <Button variant="secondary" size="sm" onClick={handleShare}>
+                        {copied ? '✓ Lien copié !' : 'Partager le lien'}
                     </Button>
-                    <Button size="sm">
+                    <Button size="sm" onClick={handlePublish}>
                         Publier
                     </Button>
                 </div>
+
             </div>
         </div>
     );
