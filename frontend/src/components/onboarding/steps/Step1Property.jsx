@@ -101,7 +101,7 @@ function Step1Property({data, onSave, saving}) {
 
             // Autosave si la propriété existe déjà
             if (data) {
-                await apî.put('/property', {photoUrl: newPhotoUrl});
+                await api.put('/property', {photoUrl: newPhotoUrl});
             }
         }
 
