@@ -43,12 +43,15 @@ function PropertyTypeCard({type, isSelected, onSelect}) {
 function Step1Property({data, onSave, saving}) {
     const [name, setName] = useState('');
     const [propertyType, setPropertyType] = useState('HOUSE');
+    const [photoUrl, setPhotoUrl] = useState('');
+    const [uploading, setUploading] = useState(false);
 
     // Préremplissage si la propriété existe déjà
     useEffect(() => {
         if (data) {
             setName(data.name || '');
             setPropertyType(data.propertyType || 'HOUSE');
+            setPhotoUrl(data.photoUrl || '');
         }
     }, [data?.id]);
 
@@ -78,10 +81,43 @@ function Step1Property({data, onSave, saving}) {
         }
     };
 
+    // Upload de la photo de propriété
+    const handlePhotoUpload = async (e) => {
+        const file = e.target.files[0];
+
+        if (!file) return;
+
+        setUploading(true);
+        try {
+            const formData = new FormData();
+            formData.append('image', file);
+
+            const res = await api.post('/upload', formData, {
+                headers: {'Content-Type': 'multipart/form-data'},
+            });
+
+            const newPhotoUrl = res.data.url;
+            setPhotoUrl(newPhotoUrl);
+
+            // Autosave si la propriété existe déjà
+            if (data) {
+                await apî.put('/property', {photoUrl: newPhotoUrl});
+            }
+        }
+
+        catch (error) {
+            console.error('Erreur upload photo', error);
+        }
+
+        finally {
+            setUploading(false);
+        }
+    };
+
     // OnboardingPage gère POST ou PUT selon data
     const handleSubmit = (e) => {
         e.preventDefault();
-        onSave({name, propertyType});
+        onSave({name, propertyType, photoUrl});
     };
 
     return (
@@ -178,6 +214,103 @@ function Step1Property({data, onSave, saving}) {
                         ))}
                     </div>
                 </div>
+
+                {/* Photo de la propriété */}
+                {data && (
+                    <div>
+                        <div style={{
+                            fontFamily: 'var(--font-body)',
+                            fontSize: 10,
+                            fontWeight: 700,
+                            letterSpacing: '0.1em',
+                            textTransform: 'uppercase',
+                            color: 'var(--muted)',
+                            marginBottom: 12,
+                        }}>
+                            Property photo
+                        </div>
+
+                        {/* Aperçu ou zone de dépôt */}
+                        <div style={{
+                            width: '100%',
+                            height: 180,
+                            borderRadius: 'var(--radius-lg)',
+                            border: `2px dashed ${photoUrl ? 'var(--accent)' : 'var(--n200)'}`,
+                            background: photoUrl ? 'transparent' : 'var(--surface-alt)',
+                            overflow: 'hidden',
+                            position: 'relative',
+                            cursor: 'pointer',
+                        }}
+                            onClick={() => document.getElementById('property-photo-input').click()}
+                        >
+                            {photoUrl ? (
+                                <img
+                                    src={photoUrl}
+                                    alt="Property"
+                                    style={{
+                                        width: '100%',
+                                        height: '100%',
+                                        objectFit: 'cover',
+                                    }}
+                                />
+                            ) : (
+                                <div style={{
+                                    width: '100%',
+                                    height: '100%',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    gap: 8,
+                                }}>
+                                    <span style={{fontSize: 28, color: 'var(--n400)'}}>☁</span>
+                                    <span style={{
+                                        fontFamily: 'var(--font-body)',
+                                        fontSize: 13,
+                                        color: 'var(--muted)',
+                                    }}>
+                                        {uploading ? 'Uploading...' : 'Click to upload a photo'}
+                                    </span>
+                                </div>
+                            )}
+
+                            {/* Overlay au survol si photo existante */}
+                            {photoUrl && !uploading && (
+                                <div style={{
+                                    position: 'absolute',
+                                    inset: 0,
+                                    background: 'rgba(42,24,16,0.4)',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    opacity: 0,
+                                    transition: 'opacity 0.2s',
+                                }}
+                                    onMouseEnter={e => e.currentTarget.style.opacity = 1}
+                                    onMouseLeave={e => e.currentTarget.style.opacity = 0}
+                                >
+                                    <span style={{
+                                        fontFamily: 'var(--font-body)',
+                                        fontSize: 13,
+                                        fontWeight: 700,
+                                        color: 'white',
+                                    }}>
+                                        ✎ Change photo
+                                    </span>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Input file caché */}
+                        <input
+                            id="property-photo-input"
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            style={{display: 'none'}}
+                            onChange={handlePhotoUpload}
+                        />
+                    </div>
+                )}
             </div>
         </form>
     );

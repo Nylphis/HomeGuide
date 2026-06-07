@@ -35,7 +35,9 @@ function PropertyBanner({ property, sections, onEdit}) {
             <div style={{
                 height: 170,
                 position: 'relative',
-                background: 'linear-gradient(135deg, #3D2518 0%, #C4794A 100%)',
+                background: property.photoUrl
+                    ? `url(${property.photoUrl}) center/cover no-repeat`
+                    : 'linear-gradient(135deg, #3D2518 0%, #C4794A 100%)',
             }}>
                 <div style={{
                     position: 'absolute',

@@ -8,6 +8,7 @@ import sectionRoutes from './routes/sections.js';
 import contentRoutes from './routes/content.js';
 import convenienceRoutes from './routes/convenience.js';
 import publicRoutes from './routes/public.js';
+import uploadRoutes from './routes/upload.js'; 
 
 // Chargement des variables d'environnement
 dotenv.config();
@@ -19,12 +20,16 @@ const PORT = process.env.PORT || 3000;
 app.use(cors()); // autorise les requêtes de React
 app.use(express.json()); // permet à Express de lire le JSON envoyé par React
 
+// Sert le dossier uploads en statique
+app.use('/uploads', express.static('uploads'));
+
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/property', propertyRoutes);
 app.use('/api/sections', sectionRoutes);
 app.use('/api/sections/:sectionId/content', contentRoutes);
 app.use('/api/conveniences', convenienceRoutes);
+app.use('/api/upload', uploadRoutes);
 
 // Route public, pas d'authentification
 app.use('/api/public', publicRoutes);

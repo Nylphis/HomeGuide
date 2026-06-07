@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <input type="file" id="file" accept="image/*" />
+    <button onclick="upload()">Upload</button>
+    <div id="result"></div>
+
+    <script>
+        async function upload() {
+            const file = document.getElementById('file').files[0];
+            const token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc4MDY3NTkzOSwiZXhwIjoxNzgxMjgwNzM5fQ.extaF88w0_B-1lGfKYHiCYyICG-dVCzpRHt22BUwP30';
+
+            const formData = new FormData();
+            formData.append('image', file);
+
+            const res = await fetch('http://localhost:3000/api/upload', {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` },
+                body: formData,
+            });
+
+            const data = await res.json();
+            document.getElementById('result').innerText = JSON.stringify(data);
+        }
+    </script>
+</body>
+</html>
