@@ -26,6 +26,68 @@ const CONVENIENCE_TYPES = [
     {value: 'DISHWASHER',       label: 'Dishwasher',        icon: '🍽️'},
 ];
 
+function PhotoPreview({ photoUrl, onOpen }) {
+    const [hovered, setHovered] = useState(false);
+
+    return (
+        <div
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+            style={{
+                width: '100%',
+                height: 180,
+                borderRadius: 12,
+                overflow: 'hidden',
+                position: 'relative',
+                cursor: 'pointer',
+                marginBottom: 16,
+            }}
+        >
+            {/* Aperçu photo */}
+            <img
+                src={photoUrl}
+                alt="Photo"
+                style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                }}
+            />
+
+            {/* Overlay au survol */}
+            {hovered && (
+                <div
+                    onClick={onOpen}
+                    style={{
+                        position: 'absolute',
+                        inset: 0,
+                        background: 'rgba(0,0,0,0.5)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                    }}
+                >
+                    <button
+                        style={{
+                            background: 'rgba(196,121,74,0.9)',
+                            border: 'none',
+                            borderRadius: 8,
+                            color: 'white',
+                            fontFamily: 'var(--font-body)',
+                            fontSize: 14,
+                            fontWeight: 700,
+                            padding: '10px 20px',
+                            cursor: 'pointer',
+                        }}
+                    >
+                        🖼️ View photo
+                    </button>
+                </div>
+            )}
+        </div>
+    );
+}
+
 function PlanetPanel ({planet, onClose, onPhotoOpen}) {
 
     const [fullscreenPhoto, setFullscreenPhoto] = useState(null);
@@ -190,23 +252,10 @@ function PlanetPanel ({planet, onClose, onPhotoOpen}) {
 
                     {/* Photo de la méthode d'accès */}
                     {section.photoUrl && (
-                        <button
-                            onClick={() => onPhotoOpen(planet.data.photoUrl)}
-                            style={{
-                                background: 'rgba(107,94,84,0.26)',
-                                border: '1px solid var(--accent)',
-                                borderRadius: 8,
-                                color: 'var(--accent)',
-                                fontFamily: 'var(--font-body)',
-                                fontSize: 13,
-                                fontWeight: 700,
-                                padding: '8px 16px',
-                                cursor: 'pointer',
-                                marginBottom: 10,
-                            }}
-                        >
-                            🖼️ View photo
-                        </button>
+                        <PhotoPreview
+                            photoUrl={section.photoUrl}
+                            onOpen={() => onPhotoOpen(section.photoUrl)}
+                        />
                     )}
 
                     <div style={{
@@ -371,23 +420,10 @@ function PlanetPanel ({planet, onClose, onPhotoOpen}) {
 
             {/* Photo de la section si disponible */}
             {planet.type !== 'CONVENIENCE' && planet.type !== 'ACCESS' && planet.data.photoUrl && (
-                <button
-                    onClick={() => onPhotoOpen(planet.data.photoUrl)}
-                    style={{
-                        background: 'rgba(107,94,84,0.26)',
-                        border: '1px solid var(--accent)',
-                        borderRadius: 8,
-                        color: 'var(--accent)',
-                        fontFamily: 'var(--font-body)',
-                        fontSize: 13,
-                        fontWeight: 700,
-                        padding: '8px 16px',
-                        cursor: 'pointer',
-                        marginBottom: 16,
-                    }}
-                >
-                    🖼️ View photo
-                </button>
+                <PhotoPreview
+                    photoUrl={planet.data.photoUrl}
+                    onOpen={() => onPhotoOpen(planet.data.photoUrl)}
+                />
             )}
 
             {/* Corps du panel */}
