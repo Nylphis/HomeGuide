@@ -397,7 +397,7 @@ function SectionPanel({
                 fontFamily: 'var(--font-body)',
                 fontSize: 13
             }}>
-                Sélectionnez une section ou créez-en une nouvelle.
+                Select a room or create a new one.
             </span>
         </form>
         );

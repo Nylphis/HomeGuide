@@ -511,7 +511,13 @@ function ConstellationScreen({guide, planets, onNavigate, showWifi = true, scree
     };
 
     // Fond : photo de la propriété (si dispo) ou dégradé
-    const backgroundStyle = {background: 'linear-gradient(135deg, #2A1810 0%, #1a1008 100%)'};
+    const backgroundStyle = guide.photoUrl
+    ? {
+        backgroundImage: `url(${guide.photoUrl})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+    }
+    : {background: 'linear-gradient(135deg, #2A1810 0%, #1a1008 100%)'};
     
     return (
         <div style={{
@@ -522,6 +528,16 @@ function ConstellationScreen({guide, planets, onNavigate, showWifi = true, scree
             fontFamily: 'var(--font-body)',
             ...backgroundStyle,
         }}>
+            {/* Overlay sombre pour lisibilité */}
+            {guide.photoUrl && (
+                <div style={{
+                    position: 'absolute',
+                    inset: 0,
+                    background: 'rgba(20,8,0,0.75)',
+                    zIndex: 0,
+                }}/>
+            )}
+
             {/* Overlay teinté */}
             <div style={{
                 position: 'absolute',

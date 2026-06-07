@@ -100,7 +100,7 @@ function Dashboard() {
                         fontSize: 24,
                         color: 'var(--text)',
                     }}>
-                        Bienvenue sur HomeGuide
+                        Welcome to HomeGuide
                     </div>
                     <p style={{
                         fontFamily: 'var(--font-body)',
@@ -109,7 +109,7 @@ function Dashboard() {
                         textAlign: 'center',
                         maxWidth: 400,
                     }}>
-                        Vous n'avez pas encore de propriété. Commencez par créer votre guide en quelques étapes.
+                        You don't have a property yet. Start by creating your guide in a few steps.
                     </p>
                     <button
                         style={{
@@ -127,7 +127,7 @@ function Dashboard() {
                         }}
                         onClick={() => navigate('/onboarding')}
                     >
-                        Créer mon guide →
+                        Create my guide →
                     </button>
                 </div>
             </div>
