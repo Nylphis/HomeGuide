@@ -214,159 +214,168 @@ function ActivityPanel({section, onUpdateSection, onUpdateContent}) {
             padding: '28px 36px',
             display: 'flex',
             flexDirection: 'column',
-            gap: 20,
+            alignItems: 'center',
         }}>
-            {/* En-tête */}
-            <div>
-                <h1 style={{
-                    fontFamily: 'var(--font-display)',
-                    fontSize: 26,
-                    fontWeight: 700,
-                    color: 'var(--text)',
-                    display: 'inline',
-                }}>
-                    ACTIVITIES
-                </h1>
-                <span style={{
-                    marginLeft: 16,
-                    fontSize: 14,
-                    fontFamily: 'var(--font-body)',
-                    fontWeight: 300,
-                    color: 'var(--text)',
-                    verticalAlign: 'middle',
-                }}>
-                    Step 7 of 7
-                </span>
-                <p style={{
-                    marginTop: 6,
-                    fontSize: 15,
-                    fontFamily: 'var(--font-body)',
-                    fontWeight: 300,
-                    color: 'var(--text)',
-                }}>
-                    What can guests do near your home?
-                </p>
-            </div>
-
-            {/* Nom de l'activité */}
-            <Input
-                label="Activity name"
-                placeholder="e.g. Paul Bocuse"
-                value={titleEn}
-                onChange={setTitleEn}
-                onBlur={() => onUpdateSection('titleEn', titleEn)}
-            />
-
-            {/* Photo de l'activité */}
-            <div>
-                <div style={{
-                    fontFamily: 'var(--font-body)',
-                    fontSize: 10,
-                    fontWeight: 700,
-                    letterSpacing: '0.1em',
-                    textTransform: 'uppercase',
-                    color: 'var(--muted)',
-                    marginBottom: 8,
-                }}>
-                    Activity photo
-                </div>
-                <PhotoUpload
-                    photoUrl={photoUrl}
-                    onUpload={async (url) => {
-                        setPhotoUrl(url);
-                        await onUpdateSection('photoUrl', url);
-                    }}
-                />
-            </div>
-
-            {/* Type d'activité */}
-            <div>
-                <div style={{
-                    fontFamily: 'var(--font-body)',
-                    fontSize: 10,
-                    fontWeight: 700,
-                    letterSpacing: '0.1em',
-                    textTransform: 'uppercase',
-                    color: 'var(--muted)',
-                    marginBottom: 10,
-                }}>
-                    Activity type
-                </div>
-                <div style={{display: 'flex', flexWrap: 'wrap', gap: 10}}>
-                    {ACTIVITY_TYPES.map(type => (
-                        <ActivityTypeChip
-                            key={type.value}
-                            type={type}
-                            isSelected={roomType === type.value}
-                            onSelect={val => {
-                                setRoomType(val);
-                                onUpdateSection('roomType', val);
-                            }}
-                        />
-                    ))}
-                </div>
-            </div>
-
-            {/* Description */}
             <div style={{
-                fontFamily: 'var(--font-body)',
-                fontSize: 10,
-                fontWeight: 700,
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                color: 'var(--muted)',
+                width: '100%',
+                maxWidth: 820,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 20,
             }}>
-                Description
-            </div>
-            <div style={{
-                border: '1px solid var(--n200)',
-                borderRadius: 'var(--radius-lg)',
-                padding: '18px 20px',
-                background: 'var(--surface)',
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr 1fr',
-                gridTemplateRows: 'auto auto',
-                gap: 16,
-            }}>
+                
+                {/* En-tête */}
+                <div>
+                    <h1 style={{
+                        fontFamily: 'var(--font-display)',
+                        fontSize: 26,
+                        fontWeight: 700,
+                        color: 'var(--text)',
+                        display: 'inline',
+                    }}>
+                        ACTIVITIES
+                    </h1>
+                    <span style={{
+                        marginLeft: 16,
+                        fontSize: 14,
+                        fontFamily: 'var(--font-body)',
+                        fontWeight: 300,
+                        color: 'var(--text)',
+                        verticalAlign: 'middle',
+                    }}>
+                        Step 7 of 7
+                    </span>
+                    <p style={{
+                        marginTop: 6,
+                        fontSize: 15,
+                        fontFamily: 'var(--font-body)',
+                        fontWeight: 300,
+                        color: 'var(--text)',
+                    }}>
+                        What can guests do near your home?
+                    </p>
+                </div>
+
+                {/* Nom de l'activité */}
                 <Input
-                    label="Your comment"
-                    placeholder="e.g. Excellent choice!"
-                    value={comment}
-                    onChange={setComment}
-                    onBlur={() => onUpdateContent('titleEn', comment)}
+                    label="Activity name"
+                    placeholder="e.g. Paul Bocuse"
+                    value={titleEn}
+                    onChange={setTitleEn}
+                    onBlur={() => onUpdateSection('titleEn', titleEn)}
                 />
-                <Input
-                    label="Keywords"
-                    placeholder="e.g. Gourmet, French food..."
-                    value={keywords}
-                    onChange={setKeywords}
-                    onBlur={() => onUpdateContent('descEn', keywords)}
-                    multiline
-                />
-                <div style={{gridRow: '1 / 3'}}>
-                    <Input
-                        label="Address"
-                        placeholder="Type the address..."
-                        value={address}
-                        onChange={setAddress}
-                        onBlur={() => onUpdateContent('address', address)}
-                        multiline
+
+                {/* Photo de l'activité */}
+                <div>
+                    <div style={{
+                        fontFamily: 'var(--font-body)',
+                        fontSize: 10,
+                        fontWeight: 700,
+                        letterSpacing: '0.1em',
+                        textTransform: 'uppercase',
+                        color: 'var(--muted)',
+                        marginBottom: 8,
+                    }}>
+                        Activity photo
+                    </div>
+                    <PhotoUpload
+                        photoUrl={photoUrl}
+                        onUpload={async (url) => {
+                            setPhotoUrl(url);
+                            await onUpdateSection('photoUrl', url);
+                        }}
                     />
                 </div>
-                <Input
-                    label="Phone number"
-                    placeholder="e.g. +33 1 22 33 44 55"
-                    value={phone}
-                    onChange={setPhone}
-                    onBlur={() => onUpdateContent('phone', phone)}
-                />
-                <Input
-                    label="Other"
-                    placeholder="Any other useful info..."
-                    value={note}
-                    onChange={setNote}
-                    onBlur={() => onUpdateContent('note', note)}
-                />
+
+                {/* Type d'activité */}
+                <div>
+                    <div style={{
+                        fontFamily: 'var(--font-body)',
+                        fontSize: 10,
+                        fontWeight: 700,
+                        letterSpacing: '0.1em',
+                        textTransform: 'uppercase',
+                        color: 'var(--muted)',
+                        marginBottom: 10,
+                    }}>
+                        Activity type
+                    </div>
+                    <div style={{display: 'flex', flexWrap: 'wrap', gap: 10}}>
+                        {ACTIVITY_TYPES.map(type => (
+                            <ActivityTypeChip
+                                key={type.value}
+                                type={type}
+                                isSelected={roomType === type.value}
+                                onSelect={val => {
+                                    setRoomType(val);
+                                    onUpdateSection('roomType', val);
+                                }}
+                            />
+                        ))}
+                    </div>
+                </div>
+
+                {/* Description */}
+                <div style={{
+                    fontFamily: 'var(--font-body)',
+                    fontSize: 10,
+                    fontWeight: 700,
+                    letterSpacing: '0.1em',
+                    textTransform: 'uppercase',
+                    color: 'var(--muted)',
+                }}>
+                    Description
+                </div>
+                <div style={{
+                    border: '1px solid var(--n200)',
+                    borderRadius: 'var(--radius-lg)',
+                    padding: '18px 20px',
+                    background: 'var(--surface)',
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr 1fr',
+                    gridTemplateRows: 'auto auto',
+                    gap: 16,
+                }}>
+                    <Input
+                        label="Your comment"
+                        placeholder="e.g. Excellent choice!"
+                        value={comment}
+                        onChange={setComment}
+                        onBlur={() => onUpdateContent('titleEn', comment)}
+                    />
+                    <Input
+                        label="Keywords"
+                        placeholder="e.g. Gourmet, French food..."
+                        value={keywords}
+                        onChange={setKeywords}
+                        onBlur={() => onUpdateContent('descEn', keywords)}
+                        multiline
+                    />
+                    <div style={{gridRow: '1 / 3'}}>
+                        <Input
+                            label="Address"
+                            placeholder="Type the address..."
+                            value={address}
+                            onChange={setAddress}
+                            onBlur={() => onUpdateContent('address', address)}
+                            multiline
+                        />
+                    </div>
+                    <Input
+                        label="Phone number"
+                        placeholder="e.g. +33 1 22 33 44 55"
+                        value={phone}
+                        onChange={setPhone}
+                        onBlur={() => onUpdateContent('phone', phone)}
+                    />
+                    <Input
+                        label="Other"
+                        placeholder="Any other useful info..."
+                        value={note}
+                        onChange={setNote}
+                        onBlur={() => onUpdateContent('note', note)}
+                    />
+                </div>
             </div>
         </div>
     );

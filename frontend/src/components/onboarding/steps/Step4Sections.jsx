@@ -421,180 +421,188 @@ function SectionPanel({
                 padding: '28px 36px',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 20,
+                alignItems: 'center',
             }}>
-                {/* En-tête */}
-                <div>
-                    <h1 style={{
-                        fontFamily: 'var(--font-display)',
-                        fontSize: 26,
-                        fontWeight: 700,
-                        color: 'var(--text)',
-                        display: 'inline',
-                    }}>
-                        ROOMS & POINTS
-                    </h1>
-                    <span style={{
-                        marginLeft: 16,
-                        fontSize: 14,
-                        fontFamily: 'var(--font-body)',
-                        fontWeight: 300,
-                        color: 'var(--muted)',
-                        verticalAlign: 'middle',
-                    }}>
-                        Step 4 of 7
-                    </span>
-                    <p style={{
-                        marginTop: 6,
-                        fontSize: 13,
-                        fontFamily: 'var(--font-body)',
-                        fontWeight: 300,
-                        color: 'var(--muted)',
-                    }}>
-                        Décrivez chaque section et ajouter les points que vos invités doivent connaître.
-                    </p>
-                </div>
-
-                {/* Photo */}
-                <div style={{ maxWidth: 620 }}>
-                    <div style={{
-                        fontFamily: 'var(--font-body)',
-                        fontSize: 10,
-                        fontWeight: 700,
-                        letterSpacing: '0.1em',
-                        textTransform: 'uppercase',
-                        color: 'var(--muted)',
-                        marginBottom: 8,
-                    }}>
-                        Section photo
-                    </div>
-                    <PhotoUpload
-                        photoUrl={photoUrl}
-                        onUpload={async (url) => {
-                            setPhotoUrl(url);
-                            await onUpdateSection('photoUrl', url);
-                        }}
-                    />
-                </div>
-
-                {/* Type de room */}
-                <div>
-                    <div style={{
-                        fontFamily: 'var(--font-body)',
-                        fontSize: 10,
-                        fontWeight: 700,
-                        letterSpacing: '0.1em',
-                        textTransform: 'uppercase',
-                        color: 'var(--muted)',
-                        marginBottom: 10,
-                    }}>
-                        Type de section
-                    </div>
-                    <div style={{
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        gap: 8
-                        }}>
-                            {ROOM_TYPES.map(type => {
-                                const isSelected = section.roomType === type.value;
-                                return (
-                                    <div
-                                        key={type.value}
-                                        onClick={() => onUpdateSection('roomType', type.value)}
-                                        style={{
-                                            padding: '6px 14px',
-                                            borderRadius: 999,
-                                            border: `1.5px solid ${isSelected ? 'var(--accent)' : 'var(--n200)'}`,
-                                            background: isSelected ? 'var(--accent-light)' : 'transparent',
-                                            fontFamily: 'var(--font-body)',
-                                            fontSize: 12,
-                                            fontWeight: isSelected ? 700 : 400,
-                                            color: isSelected ? 'var(--accent)' : 'var(--muted)',
-                                            cursor: 'pointer',
-                                            transition: 'all 0.15s',
-                                        }}
-                                    >
-                                        {type.label}
-                                    </div>
-                                );
-                            })}
-                        </div>
-                </div>
-
-                {/* Noms bilingues */}
                 <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: '1fr 1fr',
-                    gap: 16,
-                    maxWidth: 620
+                    width: '100%',
+                    maxWidth: 820,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 20,
                 }}>
-                    <Input
-                        label="Room name (EN)"
-                        placeholder="ex: Living Room"
-                        value={titleEn}
-                        onChange={setTitleEn}
-                        onBlur={() => onUpdateSection('titleEn', titleEn)}
-                    />
-                    <Input
-                        label="Nom de la pièce (FR)"
-                        placeholder="ex: Salon"
-                        value={titleFr}
-                        onChange={setTitleFr}
-                        onBlur={() => onUpdateSection('titleFr', titleFr)}
-                    />
-                </div>
-
-                {/* Points */}
-                <div>
-                    <div style={{
-                        fontFamily: 'var(--font-body)',
-                        fontSize: 11,
-                        fontWeight: 700,
-                        letterSpacing: '0.1em',
-                        textTransform: 'uppercase',
-                        color: 'var(--muted)',
-                        marginBottom: 12,
-                    }}>
-                        Points dans cette section
-                    </div>
-
-                    <div style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 12
-                    }}>
-                        {(section.contents || []).map((point, i) => (
-                            <PointCard
-                                key={point.id}
-                                point={point}
-                                index={i}
-                                sectionId={section.id}
-                                onUpdate={onUpdatePoint}
-                                onDelete={onDeletePoint}
-                            />
-                        ))}
-                    </div>
-
-                    <button
-                        type="button"
-                        onClick={onAddPoint}
-                        style={{
-                            width: '100%',
-                            maxWidth: 620,
-                            marginTop: 12,
-                            padding: '10px',
-                            background: 'transparent',
-                            border: '1.5px dashed var(--accent)',
-                            borderRadius: 'var(--radius-lg)',
-                            color: 'var(--accent)',
-                            fontFamily: 'var(--font-body)',
-                            fontSize: 13,
+                    {/* En-tête */}
+                    <div>
+                        <h1 style={{
+                            fontFamily: 'var(--font-display)',
+                            fontSize: 26,
                             fontWeight: 700,
-                            cursor: 'pointer',
-                        }}
-                    >
-                        + Ajouter un point
-                    </button>
+                            color: 'var(--text)',
+                            display: 'inline',
+                        }}>
+                            ROOMS & POINTS
+                        </h1>
+                        <span style={{
+                            marginLeft: 16,
+                            fontSize: 14,
+                            fontFamily: 'var(--font-body)',
+                            fontWeight: 300,
+                            color: 'var(--muted)',
+                            verticalAlign: 'middle',
+                        }}>
+                            Step 4 of 7
+                        </span>
+                        <p style={{
+                            marginTop: 6,
+                            fontSize: 13,
+                            fontFamily: 'var(--font-body)',
+                            fontWeight: 300,
+                            color: 'var(--muted)',
+                        }}>
+                            Décrivez chaque section et ajouter les points que vos invités doivent connaître.
+                        </p>
+                    </div>
+
+                    {/* Photo */}
+                    <div style={{ maxWidth: 620 }}>
+                        <div style={{
+                            fontFamily: 'var(--font-body)',
+                            fontSize: 10,
+                            fontWeight: 700,
+                            letterSpacing: '0.1em',
+                            textTransform: 'uppercase',
+                            color: 'var(--muted)',
+                            marginBottom: 8,
+                        }}>
+                            Section photo
+                        </div>
+                        <PhotoUpload
+                            photoUrl={photoUrl}
+                            onUpload={async (url) => {
+                                setPhotoUrl(url);
+                                await onUpdateSection('photoUrl', url);
+                            }}
+                        />
+                    </div>
+
+                    {/* Type de room */}
+                    <div>
+                        <div style={{
+                            fontFamily: 'var(--font-body)',
+                            fontSize: 10,
+                            fontWeight: 700,
+                            letterSpacing: '0.1em',
+                            textTransform: 'uppercase',
+                            color: 'var(--muted)',
+                            marginBottom: 10,
+                        }}>
+                            Type de section
+                        </div>
+                        <div style={{
+                            display: 'flex',
+                            flexWrap: 'wrap',
+                            gap: 8
+                            }}>
+                                {ROOM_TYPES.map(type => {
+                                    const isSelected = section.roomType === type.value;
+                                    return (
+                                        <div
+                                            key={type.value}
+                                            onClick={() => onUpdateSection('roomType', type.value)}
+                                            style={{
+                                                padding: '6px 14px',
+                                                borderRadius: 999,
+                                                border: `1.5px solid ${isSelected ? 'var(--accent)' : 'var(--n200)'}`,
+                                                background: isSelected ? 'var(--accent-light)' : 'transparent',
+                                                fontFamily: 'var(--font-body)',
+                                                fontSize: 12,
+                                                fontWeight: isSelected ? 700 : 400,
+                                                color: isSelected ? 'var(--accent)' : 'var(--muted)',
+                                                cursor: 'pointer',
+                                                transition: 'all 0.15s',
+                                            }}
+                                        >
+                                            {type.label}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                    </div>
+
+                    {/* Noms bilingues */}
+                    <div style={{
+                        display: 'grid',
+                        gridTemplateColumns: '1fr 1fr',
+                        gap: 16,
+                        maxWidth: 620
+                    }}>
+                        <Input
+                            label="Room name (EN)"
+                            placeholder="ex: Living Room"
+                            value={titleEn}
+                            onChange={setTitleEn}
+                            onBlur={() => onUpdateSection('titleEn', titleEn)}
+                        />
+                        <Input
+                            label="Nom de la pièce (FR)"
+                            placeholder="ex: Salon"
+                            value={titleFr}
+                            onChange={setTitleFr}
+                            onBlur={() => onUpdateSection('titleFr', titleFr)}
+                        />
+                    </div>
+
+                    {/* Points */}
+                    <div>
+                        <div style={{
+                            fontFamily: 'var(--font-body)',
+                            fontSize: 11,
+                            fontWeight: 700,
+                            letterSpacing: '0.1em',
+                            textTransform: 'uppercase',
+                            color: 'var(--muted)',
+                            marginBottom: 12,
+                        }}>
+                            Points dans cette section
+                        </div>
+
+                        <div style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 12
+                        }}>
+                            {(section.contents || []).map((point, i) => (
+                                <PointCard
+                                    key={point.id}
+                                    point={point}
+                                    index={i}
+                                    sectionId={section.id}
+                                    onUpdate={onUpdatePoint}
+                                    onDelete={onDeletePoint}
+                                />
+                            ))}
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={onAddPoint}
+                            style={{
+                                width: '100%',
+                                maxWidth: 620,
+                                marginTop: 12,
+                                padding: '10px',
+                                background: 'transparent',
+                                border: '1.5px dashed var(--accent)',
+                                borderRadius: 'var(--radius-lg)',
+                                color: 'var(--accent)',
+                                fontFamily: 'var(--font-body)',
+                                fontSize: 13,
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                            }}
+                        >
+                            + Ajouter un point
+                        </button>
+                    </div>
                 </div>
             </div>
         </form>
