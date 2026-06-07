@@ -65,20 +65,20 @@ function RegisterPage() {
                     color: 'var(--muted)',
                     marginBottom: 28,
                 }}>
-                    Créez votre espace propriétaire
+                    Create your owner area
                 </p>
 
                 <form onSubmit={handleSubmit}>
                     <Input
                         label="Email"
                         type="email"
-                        placeholder="votre@email.com"
+                        placeholder="your@email.com"
                         value={email}
                         onChange={setEmail}
                         required
                     />
                     <Input
-                        label="Mot de passe"
+                        label="Password"
                         type="password"
                         placeholder="••••••••"
                         value={password}
@@ -86,7 +86,7 @@ function RegisterPage() {
                         required
                     />
                     <Input
-                        label="Confirmer le mot de passe"
+                        label="Confirm password"
                         type="password"
                         placeholder="••••••••"
                         value={confirm}
@@ -105,7 +105,7 @@ function RegisterPage() {
                         </p>
                     )}
 
-                    <Button type="submit">S'inscrire</Button>
+                    <Button type="submit">Join HomeGuide</Button>
                 </form>
 
                 <p style={{
@@ -115,9 +115,9 @@ function RegisterPage() {
                     marginTop: 20,
                     textAlign: 'center',
                 }}>
-                    Déjà un compte ?{' '}
+                    Already an account ?{' '}
                     <Link to="/login" style={{ color: 'var(--accent)', fontWeight: 700 }}>
-                        Se connecter
+                        Login
                     </Link>
                 </p>
             </div>

@@ -25,7 +25,7 @@ function DashboardHeader({ onLogout }) {
             {/* Actions */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <Button variant='ghost' size='sm' onClick={onLogout}>
-                    Se déconnecter
+                    Logout
                 </Button>
             </div>
         </div>

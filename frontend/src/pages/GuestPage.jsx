@@ -26,7 +26,10 @@ const CONVENIENCE_TYPES = [
     {value: 'DISHWASHER',       label: 'Dishwasher',        icon: '🍽️'},
 ];
 
-function PlanetPanel ({planet, onClose}) {
+function PlanetPanel ({planet, onClose, onPhotoOpen}) {
+
+    const [fullscreenPhoto, setFullscreenPhoto] = useState(null);
+    
     // rendu des contents d'une section
     const renderContents = (contents) => (
         contents.map((c, i) => (
@@ -174,7 +177,7 @@ function PlanetPanel ({planet, onClose}) {
         // ACCESS : une section par méthode d'accès (avec contents)
         if (planet.type === 'ACCESS') {
             return planet.data.map(section => (
-                <div key={section.id} style={{ marginBottom: 16 }}>
+                <div key={section.id} style={{marginBottom: 16}}>
                     <div style={{
                         fontFamily: 'var(--font-display)',
                         fontSize: 14,
@@ -184,6 +187,28 @@ function PlanetPanel ({planet, onClose}) {
                     }}>
                         {section.titleEn}
                     </div>
+
+                    {/* Photo de la méthode d'accès */}
+                    {section.photoUrl && (
+                        <button
+                            onClick={() => onPhotoOpen(planet.data.photoUrl)}
+                            style={{
+                                background: 'rgba(107,94,84,0.26)',
+                                border: '1px solid var(--accent)',
+                                borderRadius: 8,
+                                color: 'var(--accent)',
+                                fontFamily: 'var(--font-body)',
+                                fontSize: 13,
+                                fontWeight: 700,
+                                padding: '8px 16px',
+                                cursor: 'pointer',
+                                marginBottom: 10,
+                            }}
+                        >
+                            🖼️ View photo
+                        </button>
+                    )}
+
                     <div style={{
                         display: 'grid',
                         gridTemplateColumns: '1fr 1fr',
@@ -344,6 +369,27 @@ function PlanetPanel ({planet, onClose}) {
                 </button>
             </div>
 
+            {/* Photo de la section si disponible */}
+            {planet.type !== 'CONVENIENCE' && planet.type !== 'ACCESS' && planet.data.photoUrl && (
+                <button
+                    onClick={() => onPhotoOpen(planet.data.photoUrl)}
+                    style={{
+                        background: 'rgba(107,94,84,0.26)',
+                        border: '1px solid var(--accent)',
+                        borderRadius: 8,
+                        color: 'var(--accent)',
+                        fontFamily: 'var(--font-body)',
+                        fontSize: 13,
+                        fontWeight: 700,
+                        padding: '8px 16px',
+                        cursor: 'pointer',
+                        marginBottom: 16,
+                    }}
+                >
+                    🖼️ View photo
+                </button>
+            )}
+
             {/* Corps du panel */}
             {renderBody()}
         </div>
@@ -415,6 +461,7 @@ function computePlanetPositions(planets, slug) {
 function ConstellationScreen({guide, planets, onNavigate, showWifi = true, screenIndex = 1}) {
     const [selectedPlanet, setSelectedPlanet] = useState(null);
     const [visitedIds, setVisitedIds] = useState(new Set());
+    const [fullscreenPhoto, setFullscreenPhoto] = useState(null); 
 
     // Nombre de planetes priority
     const priorityPlanets = planets.filter(p => p.isPriority);
@@ -717,7 +764,36 @@ function ConstellationScreen({guide, planets, onNavigate, showWifi = true, scree
                 <PlanetPanel
                     planet={selectedPlanet}
                     onClose={() => setSelectedPlanet(null)}
+                    onPhotoOpen={(url) => setFullscreenPhoto(url)}
                 />
+            )}
+
+            {/* Affichage plein écran de la photo */}
+            {fullscreenPhoto && (
+                <div
+                    onClick={() => setFullscreenPhoto(null)}
+                    style={{
+                        position: 'fixed',
+                        inset: 0,
+                        background: 'rgba(0,0,0,0.85)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        zIndex: 100,
+                        cursor: 'pointer',
+                    }}
+                >
+                    <img
+                        src={fullscreenPhoto}
+                        alt="Photo"
+                        style={{
+                            maxWidth: '90vw',
+                            maxHeight: '90vh',
+                            objectFit: 'contain',
+                            borderRadius: 8,
+                        }}
+                    />
+                </div>
             )}
         </div>
     );

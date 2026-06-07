@@ -88,7 +88,7 @@ function OnboardingLayout({
                     Home<span style={{color: 'var(--accent)'}}>Guide</span>
                 </div>
                 <Button variant="ghost" size="sm" onClick={onLogout}>
-                    Se déconnecter
+                    logout
                 </Button>
             </div>
 
@@ -154,17 +154,17 @@ function OnboardingLayout({
                 flexShrink: 0,
             }}>
                 <Button variant="secondary" onClick={onBack} disabled={currentStep === 1}>
-                    ← Précédent
+                    ← Previous
                 </Button>
                 <span style={{
                     fontFamily: 'var(--font-body)',
                     fontSize: 11,
                     color: 'var(--muted)',
                 }}>
-                    Étape {currentStep} sur {steps.length}
+                    Step {currentStep} of {steps.length}
                 </span>
                 <Button type="button" onClick={() => document.getElementById('onboarding-step-form')?.requestSubmit()} disabled={saving}>
-                    {saving ? 'Sauvegarde...' : 'Étape suivante →'}
+                    {saving ? 'Saving...' : 'Next step →'}
                 </Button>
             </div>
         </div>

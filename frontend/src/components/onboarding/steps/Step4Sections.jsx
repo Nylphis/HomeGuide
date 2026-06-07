@@ -442,7 +442,7 @@ function SectionPanel({
                         color: 'var(--muted)',
                         verticalAlign: 'middle',
                     }}>
-                        Étape 4 sur 7
+                        Step 4 of 7
                     </span>
                     <p style={{
                         marginTop: 6,

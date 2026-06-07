@@ -61,20 +61,20 @@ function LoginPage() {
                     color: 'var(--muted)',
                     marginBottom: 28,
                 }}>
-                    Connectez-vous à votre espace propriétaire
+                    Log in to your owner area
                 </p>
 
                 <form onSubmit={handleSubmit}>
                     <Input
                         label="Email"
                         type="email"
-                        placeholder="votre@email.com"
+                        placeholder="your@email.com"
                         value={email}
                         onChange={setEmail}
                         required
                     />
                     <Input
-                        label="Mot de passe"
+                        label="Password"
                         type="password"
                         placeholder="••••••••"
                         value={password}
@@ -94,7 +94,7 @@ function LoginPage() {
                     )}
 
                     <Button type="submit" style={{ width: '100%' }}>
-                        Se connecter
+                        Login
                     </Button>
                 </form>
 
@@ -105,9 +105,9 @@ function LoginPage() {
                     marginTop: 20,
                     textAlign: 'center',
                 }}>
-                    Pas encore de compte ?{' '}
+                    No account yet ?{' '}
                     <Link to="/register" style={{ color: 'var(--accent)', fontWeight: 700 }}>
-                        S'inscrire
+                        Join HomeGuide
                     </Link>
                 </p>
             </div>
