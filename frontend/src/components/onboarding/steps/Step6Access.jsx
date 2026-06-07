@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import api from '../../../api/axios.js';
 import Input from '../../ui/Input.jsx';
+import PhotoUpload from "../../ui/PhotoUpload.jsx";
 
 const ACCESS_TYPES = [
     {value: 'DOOR',     label: 'By a key',      icon: '🔑'},
@@ -326,6 +327,24 @@ function Step6Access ({data, onSave, saving}) {
                             }}>
                                 {ACCESS_TYPES.find(t => t.value === section.roomType)?.label}
                             </span>
+                        </div>
+
+                        {/* Photo de la méthode d'accès */}
+                        <div style={{ marginBottom: 12 }}>
+                            <PhotoUpload
+                                photoUrl={section.photoUrl || ''}
+                                onUpload={async (url) => {
+                                    try {
+                                        await api.put(`/sections/${section.id}`, { photoUrl: url });
+                                        setSections(prev => prev.map(s =>
+                                            s.id === section.id ? { ...s, photoUrl: url } : s
+                                        ));
+                                    }
+                                    catch (error) {
+                                        console.error('Erreur autosave photoUrl access', error);
+                                    }
+                                }}
+                            />
                         </div>
 
                         {/* Points */}

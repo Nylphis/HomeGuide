@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import api from '../../../api/axios.js';
 import Button from '../../ui/Button.jsx';
 import Input from '../../ui/Input.jsx';
-import Toggle from '../../ui/Toggle.jsx'
+import Toggle from '../../ui/Toggle.jsx';
+import PhotoUpload from "../../ui/PhotoUpload.jsx";
 
 const ROOM_TYPES = [
     { value: 'KITCHEN',  label: '🍳 Kitchen' },
@@ -368,11 +369,13 @@ function SectionPanel({
 }) {
     const [titleEn, setTitleEn] = useState(section?.titleEn || '');
     const [titleFr, setTitleFr] = useState(section?.titleFr || '');
+    const [photoUrl, setPhotoUrl] = useState(section?.photoUrl || ''); 
 
     // Sync quand on change de section dans la sidebar
     useEffect(() => {
         setTitleEn(section?.titleEn || '');
         setTitleFr(section?.titleFr || '');
+        setPhotoUrl(section?.photoUrl || '');
     }, [section?.id]);
 
     if (!section) {
@@ -453,22 +456,25 @@ function SectionPanel({
                 </div>
 
                 {/* Photo */}
-                <div style={{
-                    width: '100%',
-                    maxWidth: 620,
-                    height: 110,
-                    borderRadius: 'var(--radius-lg)',
-                    border: '1px solid var(--accent)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontStyle: 'italic',
-                    fontSize: 13,
-                    color: 'var(--muted)',
-                    background: 'rgba(255,255,255,0.5)',
-                    cursor: 'pointer',
-                }}>
-                    Ajouter une photo de cette section
+                <div style={{ maxWidth: 620 }}>
+                    <div style={{
+                        fontFamily: 'var(--font-body)',
+                        fontSize: 10,
+                        fontWeight: 700,
+                        letterSpacing: '0.1em',
+                        textTransform: 'uppercase',
+                        color: 'var(--muted)',
+                        marginBottom: 8,
+                    }}>
+                        Section photo
+                    </div>
+                    <PhotoUpload
+                        photoUrl={photoUrl}
+                        onUpload={async (url) => {
+                            setPhotoUrl(url);
+                            await onUpdateSection('photoUrl', url);
+                        }}
+                    />
                 </div>
 
                 {/* Type de room */}

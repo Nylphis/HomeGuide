@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import api from '../../../api/axios.js';
 import Input from '../../ui/Input.jsx';
+import PhotoUpload from "../../ui/PhotoUpload.jsx";
 
 const ACTIVITY_TYPES = [
     {value: 'RESTAURANT',   label: 'Restaurant',    icon: '🍴'},
@@ -174,12 +175,14 @@ function ActivityPanel({section, onUpdateSection, onUpdateContent}) {
     const [address, setAddress]   = useState('');
     const [phone, setPhone]       = useState('');
     const [note, setNote]         = useState('');
+    const [photoUrl, setPhotoUrl] = useState(section?.photoUrl || '');
 
     // Sync quand la section sélectionnée change
     useEffect(() => {
         if (section) {
             setTitleEn(section.titleEn || ' ');
             setRoomType(section.roomType || 'OTHER');
+            setPhotoUrl(section?.photoUrl || '');
         }
         if (content) {
             setComment(content.titleEn || '');
@@ -253,6 +256,28 @@ function ActivityPanel({section, onUpdateSection, onUpdateContent}) {
                 onChange={setTitleEn}
                 onBlur={() => onUpdateSection('titleEn', titleEn)}
             />
+
+            {/* Photo de l'activité */}
+            <div>
+                <div style={{
+                    fontFamily: 'var(--font-body)',
+                    fontSize: 10,
+                    fontWeight: 700,
+                    letterSpacing: '0.1em',
+                    textTransform: 'uppercase',
+                    color: 'var(--muted)',
+                    marginBottom: 8,
+                }}>
+                    Activity photo
+                </div>
+                <PhotoUpload
+                    photoUrl={photoUrl}
+                    onUpload={async (url) => {
+                        setPhotoUrl(url);
+                        await onUpdateSection('photoUrl', url);
+                    }}
+                />
+            </div>
 
             {/* Type d'activité */}
             <div>

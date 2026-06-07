@@ -412,7 +412,7 @@ function computePlanetPositions(planets, slug) {
     });
 }
 
-function ConstellationScreen({guide, planets, onNavigate}) {
+function ConstellationScreen({guide, planets, onNavigate, showWifi = true, screenIndex = 1}) {
     const [selectedPlanet, setSelectedPlanet] = useState(null);
     const [visitedIds, setVisitedIds] = useState(new Set());
 
@@ -428,9 +428,7 @@ function ConstellationScreen({guide, planets, onNavigate}) {
     };
 
     // Fond : photo de la propriété (si dispo) ou dégradé
-    const backgroundStyle = guide.photoUrl 
-        ? {backgroundImage: `url(${guide.photoUrl})`, backgroundSize: 'cover', backgroundPosition: 'center'}
-        : {background: 'linear-gradient(135deg, #2A1810 0%, #1a1008 100%)'};
+    const backgroundStyle = {background: 'linear-gradient(135deg, #2A1810 0%, #1a1008 100%)'};
     
     return (
         <div style={{
@@ -484,7 +482,7 @@ function ConstellationScreen({guide, planets, onNavigate}) {
                             width: 16,
                             height: 16,
                             borderRadius: '50%',
-                            background: i === 1 ? 'var(--accent)' : '#D9D9D9',
+                            background: i === screenIndex ? 'var(--accent)' : '#D9D9D9',
                             cursor: 'pointer',
                             transition: 'background 0.2s',
                         }}
@@ -494,7 +492,7 @@ function ConstellationScreen({guide, planets, onNavigate}) {
 
             {/* Flèche gauche */}
             <div
-                onClick={() => onNavigate(0)}
+                onClick={() => screenIndex > 0 && onNavigate(screenIndex - 1)}
                 style={{
                     position: 'absolute',
                     left: 24,
@@ -512,7 +510,7 @@ function ConstellationScreen({guide, planets, onNavigate}) {
 
             {/* Flèche droite */}
             <div
-                onClick={() => onNavigate(2)}
+                onClick={() => screenIndex < 2 && onNavigate(screenIndex + 1)}
                 style={{
                     position: 'absolute',
                     right: 24,
@@ -640,77 +638,80 @@ function ConstellationScreen({guide, planets, onNavigate}) {
             })}
 
             {/* Barre WiFi */}
-            <div style={{
-                position: 'absolute',
-                bottom: 40,
-                left: '50%',
-                transform: 'translateX(-50%)',
-                width: 499,
-                height: 74,
-                background: wifiUnlocked ? 'rgba(94,139,114,0.35)' : 'rgba(196,121,74,0.19)',
-                borderRadius: 4,
-                display: 'flex',
-                alignItems: 'center',
-                padding: '0 20px',
-                gap: 16,
-                zIndex: 3,
-                transition: 'background 0.6s',
-            }}>
-                <div style={{ fontSize: 36, flexShrink: 0 }}>
-                    {wifiUnlocked ? '🔓' : '🔒'}
-                </div>
-                <div style={{ flex: 1 }}>
-                    <div style={{
-                        color: 'white',
-                        fontSize: 18,
-                        fontWeight: 700,
-                    }}>
-                        {wifiUnlocked ? `WiFi : ${guide.wifiPassword}` : 'WiFi Code'}
+            {showWifi && (
+                <div style={{
+                    position: 'absolute',
+                    bottom: 40,
+                    left: '50%',
+                    transform: 'translateX(-50%)',
+                    width: 499,
+                    height: 74,
+                    background: wifiUnlocked ? 'rgba(94,139,114,0.35)' : 'rgba(196,121,74,0.19)',
+                    borderRadius: 4,
+                    display: 'flex',
+                    alignItems: 'center',
+                    padding: '0 20px',
+                    gap: 16,
+                    zIndex: 3,
+                    transition: 'background 0.6s',
+                }}>
+                    <div style={{ fontSize: 36, flexShrink: 0 }}>
+                        {wifiUnlocked ? '🔓' : '🔒'}
                     </div>
-                    <div style={{
-                        color: 'white',
-                        fontSize: 14,
-                        fontWeight: 300,
-                        marginTop: 2,
-                    }}>
-                        {wifiUnlocked ? 'Welcome! Enjoy your stay.' : `Visit ${priorityPlanets.length} priority rooms to unlock`}
+                    <div style={{ flex: 1 }}>
+                        <div style={{
+                            color: 'white',
+                            fontSize: 18,
+                            fontWeight: 700,
+                        }}>
+                            {wifiUnlocked ? `WiFi : ${guide.wifiPassword}` : 'WiFi Code'}
+                        </div>
+                        <div style={{
+                            color: 'white',
+                            fontSize: 14,
+                            fontWeight: 300,
+                            marginTop: 2,
+                        }}>
+                            {wifiUnlocked ? 'Welcome! Enjoy your stay.' : `Visit ${priorityPlanets.length} priority rooms to unlock`}
+                        </div>
                     </div>
-                </div>
 
-                {/* Progress dots */}
-                {!wifiUnlocked && (
+                    {/* Progress dots */}
+                    {!wifiUnlocked && (
+                        <div style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            flexShrink: 0,
+                        }}>
+                            {priorityPlanets.map((p, i) => (
+                                <div
+                                    key={p.id}
+                                    style={{
+                                        width: 36,
+                                        height: 36,
+                                        borderRadius: '50%',
+                                        background: visitedIds.has(p.id) ? 'var(--accent)' : 'rgba(217,217,217,0.59)',
+                                        transition: 'background 0.3s',
+                                    }}
+                                />
+                            ))}
+                        </div>
+                    )}
+
+                    {/* Compteur */}
                     <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 6,
+                        color: 'white',
+                        fontSize: 20,
+                        fontWeight: 600,
+                        marginLeft: 8,
                         flexShrink: 0,
                     }}>
-                        {priorityPlanets.map((p, i) => (
-                            <div
-                                key={p.id}
-                                style={{
-                                    width: 36,
-                                    height: 36,
-                                    borderRadius: '50%',
-                                    background: visitedIds.has(p.id) ? 'var(--accent)' : 'rgba(217,217,217,0.59)',
-                                    transition: 'background 0.3s',
-                                }}
-                            />
-                        ))}
+                        {visitedPriorityCount}/{priorityPlanets.length}
                     </div>
-                )}
-
-                {/* Compteur */}
-                <div style={{
-                    color: 'white',
-                    fontSize: 20,
-                    fontWeight: 600,
-                    marginLeft: 8,
-                    flexShrink: 0,
-                }}>
-                    {visitedPriorityCount}/{priorityPlanets.length}
                 </div>
-            </div>
+            )}
+            
             {/* Panel de détail */}
             {selectedPlanet && (
                 <PlanetPanel
@@ -725,19 +726,32 @@ function ConstellationScreen({guide, planets, onNavigate}) {
 function WelcomeScreen({guide, onExplore}) {
     return (
         <div style={{
-            background: '#2A1810',
+            background: guide.photoUrl ? `url(${guide.photoUrl}) center/cover no-repeat` : '#2A1810',
             minHeight: '100vh',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             fontFamily: 'var(--font-body)',
+            position: 'relative',
         }}>
+            {/* Overlay sombre pour lisibilité */}
+            {guide.photoUrl && (
+                <div style={{
+                    position: 'absolute',
+                    inset: 0,
+                    background: 'rgba(42,24,16,0.65)',
+                    zIndex: 0,
+                }}/>
+            )}
+
             <div style={{
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
                 textAlign: 'center',
                 gap: 0,
+                position: 'relative',
+                zIndex: 1,
             }}>
 
                 {/* Logo */}
@@ -897,6 +911,7 @@ function GuestPage() {
     const accessSections = guide.sections.filter(s => s.category === 'ACCESS');
     const availableConveniences = guide.conveniences.filter(c => c.available);
 
+    // Planètes écran 2
     const planets = [
         ...rooms.map((r, i) => ({
             type: 'ROOM',
@@ -906,21 +921,13 @@ function GuestPage() {
             label: r.titleEn,
             rank: r.rank || i + 1
         })),
-        ...activities.map((a, i) => ({
-            type: 'ACTIVITY',
-            id: `activity-${a.id}`,
-            data: a,
-            isPriority: !!a.isPriority,
-            label: a.titleEn,
-            rank: rooms.length + i + 1
-        })),
         ...(accessSections.length > 0 ? [{
             type: 'ACCESS',
             id: 'access',
             data: accessSections,
             isPriority: false,
             label: 'Access',
-            rank: rooms.length + activities.length + 1
+            rank: rooms.length + 1
         }] : []),
         ...(availableConveniences.length > 0 ? [{
             type: 'CONVENIENCE',
@@ -928,9 +935,19 @@ function GuestPage() {
             data: availableConveniences,
             isPriority: false,
             label: 'Conveniences',
-            rank: rooms.length + activities.length + 2
+            rank: rooms.length + 2
         }] : []),
     ];
+
+    // Planètes écran 3 (activities)
+    const activityPlanets = activities.map((a, i) => ({
+        type: 'ACTIVITY',
+        id: `activity-${a.id}`,
+        data: a,
+        isPriority: false,
+        label: a.titleEn,
+        rank: i + 1
+    }));
 
     // Calcul les positions en cercle pour chaque planète
     const positions = computePlanetPositions(planets, guide.slug);
@@ -939,6 +956,15 @@ function GuestPage() {
         x: positions[i].x,
         y: positions[i].y,
         size: positions[i].size,
+    }));
+
+    // Positions pour les activités (écran 3)
+    const activityPositions = computePlanetPositions(activityPlanets, guide.slug + '-activities');
+    const activityPlanetsWithPositions = activityPlanets.map((planet, i) => ({
+        ...planet,
+        x: activityPositions[i].x,
+        y: activityPositions[i].y,
+        size: activityPositions[i].size,
     }));
 
     return (
@@ -962,44 +988,13 @@ function GuestPage() {
                 />
             )}
             {screen === 2 && (
-                <div style={{
-                    background: '#2A1810',
-                    minHeight: '100vh',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontFamily: 'var(--font-body)',
-                    gap: 16,
-                }}>
-                    <div style={{
-                        fontFamily: 'var(--font-display)',
-                        fontSize: 64,
-                        fontWeight: 500,
-                    }}>
-                        <span style={{ color: 'white' }}>Home</span>
-                        <span style={{ color: 'var(--accent)' }}>Guide</span>
-                    </div>
-                    <div style={{
-                        color: 'rgba(255,255,255,0.5)',
-                        fontSize: 16,
-                        fontWeight: 300,
-                    }}>
-                        À venir...
-                    </div>
-                    <div
-                        onClick={() => setScreen(1)}
-                        style={{
-                            color: 'rgba(255,255,255,0.4)',
-                            fontSize: 40,
-                            cursor: 'pointer',
-                            userSelect: 'none',
-                            marginTop: 16,
-                        }}
-                    >
-                        ←
-                    </div>
-                </div>
+                <ConstellationScreen
+                    guide={guide}
+                    planets={activityPlanetsWithPositions}
+                    onNavigate={setScreen}
+                    showWifi={false}
+                    screenIndex={2}
+                />
             )}
         </div>
     );
