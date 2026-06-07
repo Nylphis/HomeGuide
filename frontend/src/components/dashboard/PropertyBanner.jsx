@@ -74,7 +74,7 @@ function PropertyBanner({ property, sections, onEdit}) {
                         )}
                     </div>
                     <Button size="sm" variant="ghost" onClick={onEdit}>
-                        ✎ Modifier
+                        ✎ Modify
                     </Button>
                 </div>
             </div>
@@ -123,16 +123,16 @@ function PropertyBanner({ property, sections, onEdit}) {
                         fontSize: 12,
                         color: 'var(--muted)',
                     }}>
-                        {doneSections} section{doneSections !== 1 ? 's' : ''} complète{doneSections !== 1 ? 's' : ''} sur {totalSections}
+                        {doneSections} of {totalSections} room{doneSections !== 1 ? 's' : ''} complete
                     </span>
                 </div>
 
                 <div style={{display: 'flex', gap: 10}}>
                     <Button variant="secondary" size="sm" onClick={handleShare}>
-                        {copied ? '✓ Lien copié !' : 'Partager le lien'}
+                        {copied ? '✓ Link copied !' : 'Share link'}
                     </Button>
                     <Button size="sm" onClick={handlePublish}>
-                        Publier
+                        Preview
                     </Button>
                 </div>
 

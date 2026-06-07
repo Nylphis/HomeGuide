@@ -234,7 +234,7 @@ function PointCard({ point, index, sectionId, onUpdate, onDelete }) {
 
             {/* Toggle priorité */}
             <Toggle
-                label="Prioritaire — les invités doivent lire ceci avant de débloquer le WiFi"
+                label="Priority : guests must read this before unlocking the WiFi."
                 checked={point.isPriority}
                 onChange={handlePriorityChange}
             />
@@ -352,7 +352,7 @@ function SectionSidebar({ sections, selectedId, onSelect, onAdd, onDelete }) {
                     transition: 'background 0.15s',
                 }}
             >
-                + Ajouter une section
+                + Add a room
             </button>
         </div>
     );
@@ -458,7 +458,7 @@ function SectionPanel({
                             fontWeight: 300,
                             color: 'var(--muted)',
                         }}>
-                            Décrivez chaque section et ajouter les points que vos invités doivent connaître.
+                            Describe each section and add the points your guests need to know.
                         </p>
                     </div>
 
@@ -495,7 +495,7 @@ function SectionPanel({
                             color: 'var(--muted)',
                             marginBottom: 10,
                         }}>
-                            Type de section
+                            Type of room
                         </div>
                         <div style={{
                             display: 'flex',
@@ -562,7 +562,7 @@ function SectionPanel({
                             color: 'var(--muted)',
                             marginBottom: 12,
                         }}>
-                            Points dans cette section
+                            Points in this room
                         </div>
 
                         <div style={{
@@ -643,7 +643,7 @@ function Step4Sections({ data, onSave, saving}) {
         try {
             const res = await api.post('/sections', {
                 titleEn: 'New room',
-                titleFr: 'Nouvelle pièce',
+                titleFr: 'New room',
                 category: 'ROOM',
                 roomType: 'OTHER',
                 rank: sections.length + 1,

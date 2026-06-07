@@ -33,7 +33,7 @@ function SectionForm({ sections, onSave }) {
 
     return (
         <div>
-            <h2>Ajouter une section</h2>
+            <h2>Add a room</h2>
             <form onSubmit={handleSubmit}>
                 <div>
                     <label>Titre</label>

@@ -44,22 +44,22 @@ function DashboardStats({ sections }) {
             <StatCard
                 icon="🏠"
                 value={`${doneSections}/${totalSections}`}
-                label="Sections complètes"
+                label="Completed rooms"
             />
             <StatCard
                 icon="📍"
                 value={totalPoints}
-                label="Points au total"
+                label="Total points"
             />
             <StatCard
                 icon="⭐"
                 value={prioritySections}
-                label="Sections prioritaires"
+                label="Priority rooms"
             />
             <StatCard
                 icon="👀"
                 value="0"
-                label="Invités cette année"
+                label="Guests this year"
             />
         </div>
     );

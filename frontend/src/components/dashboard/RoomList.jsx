@@ -3,9 +3,9 @@ import api from "../../api/axios.js";
 import Badge from "../ui/Badge.jsx";
 
 const CATEGORY_LABELS = {
-    ROOM:       {label: 'Pièce',    icon:'🛋'},
-    ACCESS:     {label: 'Accès',    icon:'🔑'},
-    ACTIVITY:   {label: 'Activité', icon:'🗺'},
+    ROOM:       {label: 'Room',    icon:'🛋'},
+    ACCESS:     {label: 'Access',    icon:'🔑'},
+    ACTIVITY:   {label: 'Activity', icon:'🗺'},
 };
 
 const ROOM_TYPE_ICONS = {
@@ -94,17 +94,6 @@ function SectionRow({ section, isFirst, isLast, onMoveUp, onMoveDown }) {
                         color: 'var(--text)',
                     }}>
                         {section.titleEn}
-                        {section.titleFr && (
-                            <span style={{
-                                fontFamily: 'var(--font-body)',
-                                fontSize: 12,
-                                color: 'var(--muted)',
-                                fontWeight: 400,
-                                marginLeft: 6,
-                            }}>
-                                / {section.titleFr}
-                            </span>
-                        )}
                     </span>
                     {section.isPriority && <Badge>Prioritaire</Badge>}
                     <Badge variant="rank">{categoryMeta.label}</Badge>
@@ -183,7 +172,7 @@ function SectionRow({ section, isFirst, isLast, onMoveUp, onMoveDown }) {
                     background: isDone ? 'var(--success)' : 'var(--n200)',
                     display: 'inline-block',
                 }}/>
-                {isDone ? 'Complet' : 'En cours'}
+                {isDone ? 'Finished' : 'Ongoing'}
             </div>
         </div>
     );
@@ -235,7 +224,7 @@ function RoomList({ sections, onSectionsChange }) {
                 fontFamily: 'var(--font-body)',
                 fontSize: 13,
             }}>
-                Aucune section pour le moment - commencez par créer votre guide.
+                No sections yet - start by creating your guide.
             </div>
         );
     }
@@ -255,7 +244,7 @@ function RoomList({ sections, onSectionsChange }) {
                         color: 'var(--text)',
                         margin: '0 0 2px',
                     }}>
-                        Sections du guide
+                        Guide rooms
                     </h3>
                     <p style={{
                         fontFamily: 'var(--font-body)',
@@ -263,7 +252,7 @@ function RoomList({ sections, onSectionsChange }) {
                         color: 'var(--muted)',
                         margin: 0,
                     }}>
-                        Ordonnez les sections pour définir ce que vos invités verront en premier.
+                        Rank your rooms to define what your guests will see first.
                     </p>
                 </div>
             </div>
