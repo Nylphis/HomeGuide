@@ -600,7 +600,7 @@ function SectionPanel({
                                 cursor: 'pointer',
                             }}
                         >
-                            + Ajouter un point
+                            + Add a point
                         </button>
                     </div>
                 </div>
